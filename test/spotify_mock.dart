@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 import 'package:spotify/spotify.dart';
 import 'package:http/http.dart' as http;
@@ -36,9 +37,25 @@ class MockClient implements oauth2.Client {
     Map<String, String>? headers, [
     String? body,
   ]) {
+    _recordCall(method, url);
     if (interceptFunction != null) {
       interceptFunction!(method, url, headers, body);
     }
+  }
+
+  /// Records every request in the directory `SPOTIFY_API_CALLS` points to, if set.
+  /// `tool/api_report.dart` uses it to see which endpoints the library calls.
+  /// Every isolate gets its own file, since test suites run concurrently.
+  static final File? _callsFile = _createCallsFile();
+
+  static File? _createCallsFile() {
+    final directory = Platform.environment['SPOTIFY_API_CALLS'];
+    if (directory == null) return null;
+    return File('$directory/${pid}_${Isolate.current.hashCode}_${DateTime.now().microsecondsSinceEpoch}.txt');
+  }
+
+  void _recordCall(String method, String url) {
+    _callsFile?.writeAsStringSync('$method $url\n', mode: FileMode.append, flush: true);
   }
 
   @override
