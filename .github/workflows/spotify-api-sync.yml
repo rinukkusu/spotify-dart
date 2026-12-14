@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "0 6 * * 1"
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only write the report to the job summary, don't open or update the PR
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -33,13 +38,25 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - uses: dart-lang/setup-dart@v1
+        if: steps.check.outputs.changed == 'true'
+
+      - name: Record the API calls of the test suite
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          dart pub get
+          mkdir -p "$RUNNER_TEMP/calls"
+          if ! SPOTIFY_API_CALLS="$RUNNER_TEMP/calls" dart run test; then
+            echo "::warning::Tests failed - the list of used endpoints may be incomplete."
+          fi
+
       - name: Install oasdiff
         if: steps.check.outputs.changed == 'true'
         run: |
           curl -fsSL "https://github.com/oasdiff/oasdiff/releases/download/v${OASDIFF_VERSION}/oasdiff_${OASDIFF_VERSION}_linux_amd64.tar.gz" \
             | tar -xz -C "$RUNNER_TEMP" oasdiff
 
-      - name: Generate changelog
+      - name: Generate report
         if: steps.check.outputs.changed == 'true'
         run: |
           # Spotify's spec has a boolean `required` on a schema, which oasdiff can't parse.
@@ -48,27 +65,65 @@ jobs:
           yq "$normalize" "$SNAPSHOT" > "$RUNNER_TEMP/base.yaml"
           yq "$normalize" "$RUNNER_TEMP/spec-new.yaml" > "$RUNNER_TEMP/revision.yaml"
 
-          if ! "$RUNNER_TEMP/oasdiff" changelog "$RUNNER_TEMP/base.yaml" "$RUNNER_TEMP/revision.yaml" --format markdown > "$RUNNER_TEMP/changelog.md"; then
-            echo "_oasdiff failed - check the workflow logs and diff the snapshot manually._" > "$RUNNER_TEMP/changelog.md"
+          oasdiff_failed=false
+          if ! "$RUNNER_TEMP/oasdiff" changelog "$RUNNER_TEMP/base.yaml" "$RUNNER_TEMP/revision.yaml" --format json > "$RUNNER_TEMP/changelog.json"; then
+            oasdiff_failed=true
+            echo "[]" > "$RUNNER_TEMP/changelog.json"
           fi
+          "$RUNNER_TEMP/oasdiff" changelog "$RUNNER_TEMP/base.yaml" "$RUNNER_TEMP/revision.yaml" --format markdown > "$RUNNER_TEMP/changelog.md" || true
 
+          cp "$RUNNER_TEMP/spec-new.yaml" "$SNAPSHOT"
+          dart run tool/api_report.dart \
+            --spec "$SNAPSHOT" \
+            --base-spec "$RUNNER_TEMP/base.yaml" \
+            --calls "$RUNNER_TEMP/calls" \
+            --changelog "$RUNNER_TEMP/changelog.json" \
+            --coverage-out tool/COVERAGE.md \
+            --report-out "$RUNNER_TEMP/report.md"
+
+          body="$RUNNER_TEMP/pr-body.md"
           {
             echo "The [Spotify Web API spec]($SPEC_URL) changed since the last snapshot."
             echo
-            if grep -q '^### ' "$RUNNER_TEMP/changelog.md"; then
-              # PR bodies are limited to 65536 characters
-              head -c 60000 "$RUNNER_TEMP/changelog.md"
+            if [ "$oasdiff_failed" = true ]; then
+              echo "_oasdiff failed - check the workflow logs and diff the snapshot manually._"
             else
-              echo "No API changes detected by oasdiff - probably only descriptions or formatting changed."
+              cat "$RUNNER_TEMP/report.md"
             fi
-            echo
-            echo "_Opened by the [Spotify API sync workflow](https://github.com/${GITHUB_REPOSITORY}/actions/workflows/spotify-api-sync.yml)._"
-          } > "$RUNNER_TEMP/pr-body.md"
+          } > "$body"
 
-          cp "$RUNNER_TEMP/spec-new.yaml" "$SNAPSHOT"
+          # PR bodies are limited to 65536 characters - the raw oasdiff changelog only goes in if it fits.
+          run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          footer="_Opened by the [Spotify API sync workflow](${run_url}) - the raw oasdiff changelog is in its artifacts._"
+          if grep -q '^### ' "$RUNNER_TEMP/changelog.md" &&
+            [ $(( $(wc -c < "$body") + $(wc -c < "$RUNNER_TEMP/changelog.md") )) -lt 60000 ]; then
+            {
+              echo "<details><summary>Raw oasdiff changelog</summary>"
+              echo
+              cat "$RUNNER_TEMP/changelog.md"
+              echo
+              echo "</details>"
+              echo
+            } >> "$body"
+          fi
+          head -c 64000 "$body" > "$body.tmp" && mv "$body.tmp" "$body"
+          printf '\n%s\n' "$footer" >> "$body"
+
+          cat "$body" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload report
+        if: steps.check.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-report
+          path: |
+            ${{ runner.temp }}/pr-body.md
+            ${{ runner.temp }}/changelog.md
+            ${{ runner.temp }}/changelog.json
+            tool/COVERAGE.md
 
       - name: Open or update PR
-        if: steps.check.outputs.changed == 'true'
+        if: steps.check.outputs.changed == 'true' && !inputs.dry_run
         uses: peter-evans/create-pull-request@v8
         with:
           branch: chore/spotify-api-sync
