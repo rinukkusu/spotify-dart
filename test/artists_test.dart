@@ -25,7 +25,7 @@ Future main() async {
       final calls = <String>[];
       spotify.interceptor = (method, url, headers, [body]) => calls.add('$method $url');
       final albums = await spotify.artists
-          .albums('0TnOYISbd1XYRBk9myaseg', country: Market.AT, includeGroups: ['album', 'single']).all();
+          .albums('0TnOYISbd1XYRBk9myaseg', market: Market.AT, includeGroups: ['album', 'single']).all();
       expect(albums.map((album) => album.id), ['album-1', 'album-2']);
       final url = Uri.parse(calls.single.split(' ').last);
       expect(url.path, '/v1/artists/0TnOYISbd1XYRBk9myaseg/albums');

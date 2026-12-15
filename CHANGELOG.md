@@ -11,7 +11,8 @@
   - remove `isFollowing` from `Me`, use `checkFollowing`
   - `Me` and `Tracks` constructors no longer take a `PlayerEndpoint`/`Me` argument
 - add `audiobook` as search result type (#258)
-- fix query parameter names: `player.shuffle` now sends `device_id` instead of `deviceId`, `artists.albums` sends `market` instead of `country`
+- **Breaking:** rename the `country` parameter of `spotify.artists.albums` to `market`, which is also what gets sent to the API now (#283)
+- fix `spotify.player.shuffle` sending `deviceId` instead of `device_id` (#283)
 - **Breaking:** `addTrack`, `addTracks`, `removeTrack` and `removeTracks` of `spotify.playlists` now return the new `snapshotId` (`Future<String>` instead of `Future<void>`) (#277)
 
 ## 0.16.1
