@@ -1,13 +1,11 @@
 openapi: '3.0.3'
 info:
   description: |
-    You can use Spotify's Web API to discover music and podcasts, manage your Spotify library, control audio playback, and much more. Browse our available Web API endpoints using the sidebar at left, or via the navigation bar on top of this page on smaller screens.
+    This OpenAPI specification describes the Personal tier of the Spotify Web API. Use it for apps on the Personal tier and as the default when the tier is unknown. A Client ID alone does not identify the tier. To check it, select the app in the [Developer Dashboard](https://developer.spotify.com/dashboard).
 
-    In order to make successful Web API requests your app will need a valid access token. One can be obtained through <a href="https://developer.spotify.com/documentation/general/guides/authorization-guide/">OAuth 2.0</a>.
+    Web API requests need a valid access token obtained through [OAuth 2.0](https://developer.spotify.com/personal/documentation/web-api/concepts/authorization). The base URI is `https://api.spotify.com/v1`.
 
-    The base URI for all Web API requests is `https://api.spotify.com/v1`.
-
-    Need help? See our <a href="https://developer.spotify.com/documentation/web-api/guides/">Web API guides</a> for more information, or visit the <a href="https://community.spotify.com/t5/Spotify-for-Developers/bd-p/Spotify_Developer">Spotify for Developers community forum</a> to ask questions and connect with other developers.
+    See [Access tiers](https://developer.spotify.com/documentation/web-api/concepts/access-tiers) to compare Personal and Business. For more information, see the [Personal Web API docs](https://developer.spotify.com/personal/documentation/web-api) or visit the [Spotify for Developers community forum](https://community.spotify.com/t5/Spotify-for-Developers/bd-p/Spotify_Developer).
   version: '1.0.0'
   title: 'Spotify Web API'
   termsOfService: 'https://developer.spotify.com/terms/'
@@ -20,12 +18,9 @@ tags:
   - name: Albums
   - name: Artists
   - name: Audiobooks
-  - name: Categories
   - name: Chapters
   - name: Episodes
   - name: Library
-  - name: Genres
-  - name: Markets
   - name: Player
   - name: Playlists
   - name: Search
@@ -33,6 +28,33 @@ tags:
   - name: Tracks
   - name: Users
 paths:
+  /albums:
+    get:
+      operationId: get-multiple-albums
+      x-spotify-policy-list:
+        $ref: '#/components/x-spotify-policy/metadataPolicyList'
+      tags:
+        - Albums
+      summary: |
+        Get Several Albums
+      description: |
+        Get Spotify catalog information for multiple albums identified by their Spotify IDs.
+      parameters:
+        - $ref: '#/components/parameters/QueryAlbumIds'
+        - $ref: '#/components/parameters/QueryMarket'
+      responses:
+        '200':
+          $ref: '#/components/responses/ManyAlbums'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      security:
+        - oauth_2_0: []
   /albums/{id}:
     get:
       operationId: get-an-album
@@ -50,32 +72,6 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/OneAlbum'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0: []
-  /albums:
-    get:
-      deprecated: true
-      operationId: get-multiple-albums
-      x-spotify-policy-list:
-        $ref: '#/components/x-spotify-policy/metadataPolicyList'
-      tags:
-        - Albums
-      summary: |
-        Get Several Albums
-      description: |
-        Get Spotify catalog information for multiple albums identified by their Spotify IDs.
-      parameters:
-        - $ref: '#/components/parameters/QueryAlbumIds'
-        - $ref: '#/components/parameters/QueryMarket'
-      responses:
-        '200':
-          $ref: '#/components/responses/ManyAlbums'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -113,33 +109,8 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
       security:
         - oauth_2_0: []
-  /artists/{id}:
-    get:
-      tags:
-        - Artists
-      operationId: get-an-artist
-      x-spotify-policy-list:
-        $ref: '#/components/x-spotify-policy/metadataPolicyList'
-      summary: |
-        Get Artist
-      description: |
-        Get Spotify catalog information for a single artist identified by their unique Spotify ID.
-      parameters:
-        - $ref: '#/components/parameters/PathArtistId'
-      responses:
-        '200':
-          $ref: '#/components/responses/OneArtist'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0: []
   /artists:
     get:
-      deprecated: true
       tags:
         - Artists
       operationId: get-multiple-artists
@@ -162,6 +133,32 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/ManyArtists'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      security:
+        - oauth_2_0: []
+  /artists/{id}:
+    get:
+      tags:
+        - Artists
+      operationId: get-an-artist
+      x-spotify-policy-list:
+        $ref: '#/components/x-spotify-policy/metadataPolicyList'
+      summary: |
+        Get Artist
+      description: |
+        Get Spotify catalog information for a single artist identified by their unique Spotify ID.
+      parameters:
+        - $ref: '#/components/parameters/PathArtistId'
+      responses:
+        '200':
+          $ref: '#/components/responses/OneArtist'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -210,50 +207,25 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
       security:
         - oauth_2_0: []
-  /artists/{id}/top-tracks:
+  /shows:
     get:
-      deprecated: true
       tags:
-        - Artists
-        - Tracks
-      operationId: get-an-artists-top-tracks
+        - Shows
+      operationId: get-multiple-shows
       x-spotify-policy-list:
         $ref: '#/components/x-spotify-policy/metadataPolicyList'
       summary: |
-        Get Artist's Top Tracks
+        Get Several Shows
       description: |
-        Get Spotify catalog information about an artist's top tracks by country.
+        Get Spotify catalog information for several shows based on their Spotify IDs.
       parameters:
-        - $ref: '#/components/parameters/PathArtistId'
         - $ref: '#/components/parameters/QueryMarket'
+        - $ref: '#/components/parameters/QueryShowIds'
       responses:
         '200':
-          $ref: '#/components/responses/ManyTracks'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0: []
-  /artists/{id}/related-artists:
-    get:
-      deprecated: true
-      tags:
-        - Artists
-      operationId: get-an-artists-related-artists
-      x-spotify-policy-list:
-        $ref: '#/components/x-spotify-policy/metadataPolicyList'
-      summary: |
-        Get Artist's Related Artists
-      description: |
-        Get Spotify catalog information about artists similar to a given artist. Similarity is based on analysis of the Spotify community's listening history.
-      parameters:
-        - $ref: '#/components/parameters/PathArtistId'
-      responses:
-        '200':
-          $ref: '#/components/responses/ManyArtists'
+          $ref: '#/components/responses/ManySimplifiedShows'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -287,33 +259,6 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
       security:
-        - oauth_2_0:
-            - user-read-playback-position
-  /shows:
-    get:
-      deprecated: true
-      tags:
-        - Shows
-      operationId: get-multiple-shows
-      x-spotify-policy-list:
-        $ref: '#/components/x-spotify-policy/metadataPolicyList'
-      summary: |
-        Get Several Shows
-      description: |
-        Get Spotify catalog information for several shows based on their Spotify IDs.
-      parameters:
-        - $ref: '#/components/parameters/QueryMarket'
-        - $ref: '#/components/parameters/QueryShowIds'
-      responses:
-        '200':
-          $ref: '#/components/responses/ManySimplifiedShows'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
         - oauth_2_0: []
   /shows/{id}/episodes:
     get:
@@ -326,7 +271,7 @@ paths:
       summary: |
         Get Show Episodes
       description: |
-        Get Spotify catalog information about an show’s episodes. Optional parameters can be used to limit the number of episodes returned.
+        Get episodes for a podcast or chapters for an audiobook.
       parameters:
         - $ref: '#/components/parameters/PathShowId'
         - $ref: '#/components/parameters/QueryMarket'
@@ -334,7 +279,7 @@ paths:
         - $ref: '#/components/parameters/QueryOffset'
       responses:
         '200':
-          $ref: '#/components/responses/PagingSimplifiedEpisodeObject'
+          $ref: '#/components/responses/PagingShowEpisodes'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -342,8 +287,42 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
       security:
-        - oauth_2_0:
-            - user-read-playback-position
+        - oauth_2_0: []
+  /episodes:
+    get:
+      tags:
+        - Episodes
+      operationId: get-multiple-episodes
+      x-spotify-policy-list:
+        $ref: '#/components/x-spotify-policy/metadataPolicyList'
+      summary: |
+        Get Several Episodes
+      description: |
+        Get Spotify catalog information for several episodes based on their Spotify IDs.
+      parameters:
+        - name: ids
+          required: true
+          in: query
+          schema:
+            title: Ids
+            description: |
+              A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids) for the episodes. Maximum: 50 IDs.
+            example: 77o6BIVlYM3msb4MMIL1jH,0Q86acNRm6V9GYx55SXKwf
+            type: string
+        - $ref: '#/components/parameters/QueryMarket'
+      responses:
+        '200':
+          $ref: '#/components/responses/ManyEpisodes'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      security:
+        - oauth_2_0: []
   /episodes/{id}:
     get:
       tags:
@@ -378,34 +357,26 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
       security:
-        - oauth_2_0:
-            - user-read-playback-position
-  /episodes:
+        - oauth_2_0: []
+  /audiobooks:
     get:
-      deprecated: true
-      tags:
-        - Episodes
-      operationId: get-multiple-episodes
+      operationId: get-multiple-audiobooks
       x-spotify-policy-list:
         $ref: '#/components/x-spotify-policy/metadataPolicyList'
+      tags:
+        - Audiobooks
       summary: |
-        Get Several Episodes
+        Get Several Audiobooks
       description: |
-        Get Spotify catalog information for several episodes based on their Spotify IDs.
+        Get Spotify catalog information for several audiobooks identified by their Spotify IDs. Audiobooks are only available within the US, UK, Canada, Ireland, New Zealand and Australia markets.
       parameters:
-        - name: ids
-          required: true
-          in: query
-          schema:
-            title: Ids
-            description: |
-              A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids) for the episodes. Maximum: 50 IDs.
-            example: 77o6BIVlYM3msb4MMIL1jH,0Q86acNRm6V9GYx55SXKwf
-            type: string
+        - $ref: '#/components/parameters/QueryAudiobookIds'
         - $ref: '#/components/parameters/QueryMarket'
       responses:
         '200':
-          $ref: '#/components/responses/ManyEpisodes'
+          $ref: '#/components/responses/ManyAudiobooks'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -413,8 +384,7 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
       security:
-        - oauth_2_0:
-            - user-read-playback-position
+        - oauth_2_0: []
   /audiobooks/{id}:
     get:
       operationId: get-an-audiobook
@@ -440,32 +410,6 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0: []
-  /audiobooks:
-    get:
-      deprecated: true
-      operationId: get-multiple-audiobooks
-      x-spotify-policy-list:
-        $ref: '#/components/x-spotify-policy/metadataPolicyList'
-      tags:
-        - Audiobooks
-      summary: |
-        Get Several Audiobooks
-      description: |
-        Get Spotify catalog information for several audiobooks identified by their Spotify IDs. Audiobooks are only available within the US, UK, Canada, Ireland, New Zealand and Australia markets.
-      parameters:
-        - $ref: '#/components/parameters/QueryAudiobookIds'
-        - $ref: '#/components/parameters/QueryMarket'
-      responses:
-        '200':
-          $ref: '#/components/responses/ManyAudiobooks'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       security:
@@ -523,76 +467,25 @@ paths:
       security:
         - oauth_2_0:
             - user-library-read
-    put:
-      deprecated: true
-      tags:
-        - Audiobooks
-        - Library
-      operationId: save-audiobooks-user
-      summary: |
-        Save Audiobooks for Current User
-      description: |
-        Save one or more audiobooks to the current Spotify user's library.
-
-        **Note:** This endpoint is deprecated. Use [Save Items to Library](/documentation/web-api/reference/save-library-items) instead.
-      parameters:
-        - $ref: '#/components/parameters/QueryAudiobookIds'
-      responses:
-        '200':
-          description: Audiobook(s) are saved to the library
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0:
-            - user-library-modify
-    delete:
-      deprecated: true
-      tags:
-        - Audiobooks
-        - Library
-      operationId: remove-audiobooks-user
-      summary: |
-        Remove User's Saved Audiobooks
-      description: |
-        Remove one or more audiobooks from the Spotify user's library.
-
-        **Note:** This endpoint is deprecated. Use [Remove Items from Library](/documentation/web-api/reference/remove-library-items) instead.
-      parameters:
-        - $ref: '#/components/parameters/QueryAudiobookIds'
-      responses:
-        '200':
-          description: Audiobook(s) have been removed from the library
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0:
-            - user-library-modify
-  /me/audiobooks/contains:
+  /chapters:
     get:
+      operationId: get-several-chapters
+      x-spotify-policy-list:
+        $ref: '#/components/x-spotify-policy/metadataPolicyList'
       tags:
-        - Audiobooks
-        - Library
-      operationId: check-users-saved-audiobooks
+        - Chapters
       summary: |
-        Check User's Saved Audiobooks
-      deprecated: true
+        Get Several Chapters
       description: |
-        Check if one or more audiobooks are already saved in the current Spotify user's library.
-
-        **Note:** This endpoint is deprecated. Use [Check User's Saved Items](/documentation/web-api/reference/check-library-contains) instead.
+        Get Spotify catalog information for several audiobook chapters identified by their Spotify IDs. Chapters are only available within the US, UK, Canada, Ireland, New Zealand and Australia markets.
       parameters:
-        - $ref: '#/components/parameters/QueryAudiobookIds'
+        - $ref: '#/components/parameters/QueryChapterIds'
+        - $ref: '#/components/parameters/QueryMarket'
       responses:
         '200':
-          $ref: '#/components/responses/ArrayOfBooleans'
+          $ref: '#/components/responses/ManyChapters'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -600,8 +493,7 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
       security:
-        - oauth_2_0:
-            - user-library-read
+        - oauth_2_0: []
   /chapters/{id}:
     get:
       operationId: get-a-chapter
@@ -627,24 +519,33 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
       security:
         - oauth_2_0: []
-  /chapters:
+  /tracks:
     get:
-      deprecated: true
-      operationId: get-several-chapters
-      x-spotify-policy-list:
-        $ref: '#/components/x-spotify-policy/metadataPolicyList'
       tags:
-        - Chapters
+        - Tracks
+      operationId: get-several-tracks
+      x-spotify-policy-list:
+        $ref: '#/components/x-spotify-policy/metadataWithMachineLearningPolicyList'
       summary: |
-        Get Several Chapters
+        Get Several Tracks
       description: |
-        Get Spotify catalog information for several audiobook chapters identified by their Spotify IDs. Chapters are only available within the US, UK, Canada, Ireland, New Zealand and Australia markets.
+        Get Spotify catalog information for multiple tracks based on their Spotify IDs.
       parameters:
-        - $ref: '#/components/parameters/QueryChapterIds'
         - $ref: '#/components/parameters/QueryMarket'
+        - name: ids
+          required: true
+          in: query
+          schema:
+            title: Spotify Track IDs
+            description: |
+              A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). For example: `ids=4iV5W9uYEdYUVa79Axb7Rh,1301WleyT98MSxVHPZCA6M`. Maximum: 100 IDs.
+            example: 7ouMYWpwJ422jRcDASZB7P,4VqPOruhp5EdPBeR92t6lQ,2takcwOaAZWiXQijPHIx7B
+            type: string
       responses:
         '200':
-          $ref: '#/components/responses/ManyChapters'
+          $ref: '#/components/responses/ManyTracks'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -688,40 +589,6 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
       security:
         - oauth_2_0: []
-  /tracks:
-    get:
-      deprecated: true
-      tags:
-        - Tracks
-      operationId: get-several-tracks
-      x-spotify-policy-list:
-        $ref: '#/components/x-spotify-policy/metadataWithMachineLearningPolicyList'
-      summary: |
-        Get Several Tracks
-      description: |
-        Get Spotify catalog information for multiple tracks based on their Spotify IDs.
-      parameters:
-        - $ref: '#/components/parameters/QueryMarket'
-        - name: ids
-          required: true
-          in: query
-          schema:
-            title: Spotify Track IDs
-            description: |
-              A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). For example: `ids=4iV5W9uYEdYUVa79Axb7Rh,1301WleyT98MSxVHPZCA6M`. Maximum: 50 IDs.
-            example: 7ouMYWpwJ422jRcDASZB7P,4VqPOruhp5EdPBeR92t6lQ,2takcwOaAZWiXQijPHIx7B
-            type: string
-      responses:
-        '200':
-          $ref: '#/components/responses/ManyTracks'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0: []
   /search:
     get:
       tags:
@@ -740,6 +607,7 @@ paths:
           in: query
           schema:
             title: Query
+            maxLength: 250
             description: |
               Your search query.
 
@@ -785,7 +653,7 @@ paths:
             default: 5
             example: 10
             type: integer
-            minimum: 0
+            minimum: 1
             maximum: 10
         - name: offset
           required: false
@@ -794,12 +662,18 @@ paths:
             title: Offset
             description: |
               The index of the first result to return. Use
-              with limit to get the next page of search results.
+              with limit to get the next page of search results. The sum of offset and limit cannot exceed 1000.
             default: 0
             minimum: 0
             maximum: 1000
             example: 5
             type: integer
+        - name: best_match
+          in: query
+          description: Include the best match across all requested item types alongside the results for each type.
+          schema:
+            type: boolean
+            default: false
         - name: include_external
           required: false
           in: query
@@ -814,6 +688,8 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/SearchItems'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -842,9 +718,7 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
       security:
-        - oauth_2_0:
-            - user-read-private
-            - user-read-email
+        - oauth_2_0: []
   /playlists/{playlist_id}:
     get:
       tags:
@@ -941,242 +815,6 @@ paths:
         - oauth_2_0:
             - playlist-modify-public
             - playlist-modify-private
-  /playlists/{playlist_id}/tracks:
-    get:
-      tags:
-        - Playlists
-        - Tracks
-      operationId: get-playlists-tracks
-      deprecated: true
-      x-spotify-policy-list:
-        $ref: '#/components/x-spotify-policy/metadataWithMachineLearningPolicyList'
-      summary: |
-        Get Playlist Items [DEPRECATED]
-      description: |
-        **Deprecated:** Use [Get Playlist Items](/documentation/web-api/reference/get-playlists-items) instead.
-
-        Get full details of the items of a playlist owned by a Spotify user.
-      parameters:
-        - $ref: '#/components/parameters/PathPlaylistId'
-        - $ref: '#/components/parameters/QueryMarket'
-        - name: fields
-          required: false
-          in: query
-          schema:
-            title: Fields
-            description: |
-              Filters for the query: a comma-separated list of the
-              fields to return. If omitted, all fields are returned. For example, to get
-              just the total number of items and the request limit:<br/>`fields=total,limit`<br/>A
-              dot separator can be used to specify non-reoccurring fields, while parentheses
-              can be used to specify reoccurring fields within objects. For example, to
-              get just the added date and user ID of the adder:<br/>`fields=items(added_at,added_by.id)`<br/>Use
-              multiple parentheses to drill down into nested objects, for example:<br/>`fields=items(track(name,href,album(name,href)))`<br/>Fields
-              can be excluded by prefixing them with an exclamation mark, for example:<br/>`fields=items.track.album(!external_urls,images)`
-            example: items(added_by.id,track(name,href,album(name,href)))
-            type: string
-        - $ref: '#/components/parameters/QueryLimit'
-        - $ref: '#/components/parameters/QueryOffset'
-        - $ref: '#/components/parameters/QueryAdditionalTypes'
-      responses:
-        '200':
-          $ref: '#/components/responses/PagingPlaylistTrackObject'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0:
-            - playlist-read-private
-    post:
-      tags:
-        - Playlists
-        - Tracks
-      operationId: add-tracks-to-playlist
-      deprecated: true
-      summary: |
-        Add Items to Playlist [DEPRECATED]
-      description: |
-        **Deprecated:** Use [Add Items to Playlist](/documentation/web-api/reference/add-items-to-playlist) instead.
-
-        Add one or more items to a user's playlist.
-      parameters:
-        - $ref: '#/components/parameters/PathPlaylistId'
-        - name: position
-          required: false
-          in: query
-          schema:
-            title: Position (append by default)
-            description: |
-              The position to insert the items, a zero-based index. For example, to insert the items in the first position: `position=0`; to insert the items in the third position: `position=2`. If omitted, the items will be appended to the playlist. Items are added in the order they are listed in the query string or request body.
-            example: 0
-            type: integer
-        - name: uris
-          required: false
-          in: query
-          schema:
-            title: Spotify Track URIs
-            description: |
-              A comma-separated list of [Spotify URIs](/documentation/web-api/concepts/spotify-uris-ids) to add, can be track or episode URIs. For example:<br/>`uris=spotify:track:4iV5W9uYEdYUVa79Axb7Rh, spotify:track:1301WleyT98MSxVHPZCA6M, spotify:episode:512ojhOuo1ktJprKbVcKyQ`<br/>A maximum of 100 items can be added in one request. <br/>
-              _**Note**: it is likely that passing a large number of item URIs as a query parameter will exceed the maximum length of the request URI. When adding a large number of items, it is recommended to pass them in the request body, see below._
-            example: spotify:track:4iV5W9uYEdYUVa79Axb7Rh,spotify:track:1301WleyT98MSxVHPZCA6M
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
-              properties:
-                uris:
-                  description: |
-                    A JSON array of the [Spotify URIs](/documentation/web-api/concepts/spotify-uris-ids) to add. For example: `{"uris": ["spotify:track:4iV5W9uYEdYUVa79Axb7Rh","spotify:track:1301WleyT98MSxVHPZCA6M", "spotify:episode:512ojhOuo1ktJprKbVcKyQ"]}`<br/>A maximum of 100 items can be added in one request. _**Note**: if the `uris` parameter is present in the query string, any URIs listed here in the body will be ignored._
-                  type: array
-                  items:
-                    type: string
-                position:
-                  description: |
-                    The position to insert the items, a zero-based index. For example, to insert the items in the first position: `position=0` ; to insert the items in the third position: `position=2`. If omitted, the items will be appended to the playlist. Items are added in the order they appear in the uris array. For example: `{"uris": ["spotify:track:4iV5W9uYEdYUVa79Axb7Rh","spotify:track:1301WleyT98MSxVHPZCA6M"], "position": 3}`
-                  type: integer
-      responses:
-        '201':
-          $ref: '#/components/responses/PlaylistSnapshotId'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0:
-            - playlist-modify-public
-            - playlist-modify-private
-    put:
-      tags:
-        - Playlists
-        - Tracks
-      operationId: reorder-or-replace-playlists-tracks
-      deprecated: true
-      summary: |
-        Update Playlist Items [DEPRECATED]
-      description: |
-        **Deprecated:** Use [Update Playlist Items](/documentation/web-api/reference/reorder-or-replace-playlists-items) instead.
-
-        Either reorder or replace items in a playlist depending on the request's parameters.
-        To reorder items, include `range_start`, `insert_before`, `range_length` and `snapshot_id` in the request's body.
-        To replace items, include `uris` as either a query parameter or in the request's body.
-        Replacing items in a playlist will overwrite its existing items. This operation can be used for replacing or clearing items in a playlist.
-        <br/>
-        **Note**: Replace and reorder are mutually exclusive operations which share the same endpoint, but have different parameters.
-        These operations can't be applied together in a single request.
-      parameters:
-        - $ref: '#/components/parameters/PathPlaylistId'
-        - name: uris
-          required: false
-          in: query
-          schema:
-            title: Spotify Track URIs
-            description: |
-              A comma-separated list of [Spotify URIs](/documentation/web-api/concepts/spotify-uris-ids) to set, can be track or episode URIs. For example: `uris=spotify:track:4iV5W9uYEdYUVa79Axb7Rh,spotify:track:1301WleyT98MSxVHPZCA6M,spotify:episode:512ojhOuo1ktJprKbVcKyQ`<br/>A maximum of 100 items can be set in one request.
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              example:
-                range_start: 1
-                insert_before: 3
-                range_length: 2
-              type: object
-              additionalProperties: true
-              properties:
-                uris:
-                  type: array
-                  items:
-                    type: string
-                range_start:
-                  type: integer
-                  description: |
-                    The position of the first item to be reordered.
-                insert_before:
-                  type: integer
-                  description: |
-                    The position where the items should be inserted.<br/>To reorder the items to the end of the playlist, simply set _insert_before_ to the position after the last item.<br/>Examples:<br/>To reorder the first item to the last position in a playlist with 10 items, set _range_start_ to 0, and _insert_before_ to 10.<br/>To reorder the last item in a playlist with 10 items to the start of the playlist, set _range_start_ to 9, and _insert_before_ to 0.
-                range_length:
-                  type: integer
-                  description: |
-                    The amount of items to be reordered. Defaults to 1 if not set.<br/>The range of items to be reordered begins from the _range_start_ position, and includes the _range_length_ subsequent items.<br/>Example:<br/>To move the items at index 9-10 to the start of the playlist, _range_start_ is set to 9, and _range_length_ is set to 2.
-                snapshot_id:
-                  type: string
-                  description: |
-                    The playlist's snapshot ID against which you want to make the changes.
-      responses:
-        '200':
-          $ref: '#/components/responses/PlaylistSnapshotId'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0:
-            - playlist-modify-public
-            - playlist-modify-private
-    delete:
-      tags:
-        - Playlists
-        - Tracks
-      operationId: remove-tracks-playlist
-      deprecated: true
-      summary: |
-        Remove Playlist Items [DEPRECATED]
-      description: |
-        **Deprecated:** Use [Remove Playlist Items](/documentation/web-api/reference/remove-items-playlist) instead.
-
-        Remove one or more items from a user's playlist.
-      parameters:
-        - $ref: '#/components/parameters/PathPlaylistId'
-      requestBody: # Request body in DELETE is allowed, but discouraged (https://github.com/OAI/OpenAPI-Specification/pull/2117).
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - tracks
-              properties:
-                tracks:
-                  type: array
-                  description: |
-                    An array of objects containing [Spotify URIs](/documentation/web-api/concepts/spotify-uris-ids) of the tracks or episodes to remove.
-                    For example: `{ "tracks": [{ "uri": "spotify:track:4iV5W9uYEdYUVa79Axb7Rh" },{ "uri": "spotify:track:1301WleyT98MSxVHPZCA6M" }] }`. A maximum of 100 objects can be sent at once.
-                  items:
-                    type: object
-                    properties:
-                      uri:
-                        type: string
-                        description: Spotify URI
-                snapshot_id:
-                  type: string
-                  description: |
-                    The playlist's snapshot ID against which you want to make the changes.
-                    The API will validate that the specified items exist and in the specified positions and make the changes,
-                    even if more recent changes have been made to the playlist.
-      responses:
-        '200':
-          $ref: '#/components/responses/PlaylistSnapshotId'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0:
-            - playlist-modify-public
-            - playlist-modify-private
   /playlists/{playlist_id}/items:
     get:
       tags:
@@ -1190,7 +828,7 @@ paths:
       description: |
         Get full details of the items of a playlist owned by a Spotify user.
 
-        **Note**: This endpoint is only accessible for playlists owned by the current user or playlists the user is a collaborator of. A `403 Forbidden` status code will be returned if the user is neither the owner nor a collaborator of the playlist.
+        Spotify-owned editorial playlists return `404 Not Found`.
       parameters:
         - $ref: '#/components/parameters/PathPlaylistId'
         - $ref: '#/components/parameters/QueryMarket'
@@ -1210,12 +848,14 @@ paths:
               can be excluded by prefixing them with an exclamation mark, for example:<br/>`fields=items.track.album(!external_urls,images)`
             example: items(added_by.id,track(name,href,album(name,href)))
             type: string
-        - $ref: '#/components/parameters/QueryLimit'
+        - $ref: '#/components/parameters/QueryPlaylistItemsLimit'
         - $ref: '#/components/parameters/QueryOffset'
         - $ref: '#/components/parameters/QueryAdditionalTypes'
       responses:
         '200':
           $ref: '#/components/responses/PagingPlaylistTrackObject'
+        '404':
+          description: Playlist not found or owned by Spotify.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1449,7 +1089,7 @@ paths:
         Create Playlist
       description: |
         Create a playlist for the current Spotify user. (The playlist will be empty until
-        you [add tracks](/documentation/web-api/reference/add-tracks-to-playlist).)
+        you [add tracks](/documentation/web-api/reference/add-items-to-playlist).)
         Each user is generally limited to a maximum of 11000 playlists.
       requestBody:
         content:
@@ -1501,7 +1141,7 @@ paths:
       summary: |
         Save Items to Library
       description: |
-        Add one or more items to the current user's library. Accepts Spotify URIs for tracks, albums, episodes, shows, audiobooks, users, and playlists.
+        Add one or more items to the current user's library. Tracks, albums, episodes, shows, and audiobooks require `user-library-modify`; artists and users require `user-follow-modify`; playlists require `playlist-modify-public`. A mixed request requires every scope that applies to its URIs.
       parameters:
         - name: uris
           required: true
@@ -1517,6 +1157,7 @@ paths:
               - `spotify:episode:{id}`
               - `spotify:show:{id}`
               - `spotify:audiobook:{id}`
+              - `spotify:artist:{id}`
               - `spotify:user:{id}`
               - `spotify:playlist:{id}`
             example: spotify:track:7a3LWj5xSFhFRYmztS8wgK,spotify:album:4aawyAB9vmqN3uQ7FjRGTy
@@ -1540,7 +1181,9 @@ paths:
       security:
         - oauth_2_0:
             - user-library-modify
+        - oauth_2_0:
             - user-follow-modify
+        - oauth_2_0:
             - playlist-modify-public
     delete:
       tags:
@@ -1549,7 +1192,7 @@ paths:
       summary: |
         Remove Items from Library
       description: |
-        Remove one or more items from the current user's library. Accepts Spotify URIs for tracks, albums, episodes, shows, audiobooks, users, and playlists.
+        Remove one or more items from the current user's library. Tracks, albums, episodes, shows, and audiobooks require `user-library-modify`; artists and users require `user-follow-modify`; playlists require `playlist-modify-public`. A mixed request requires every scope that applies to its URIs.
       parameters:
         - name: uris
           required: true
@@ -1565,6 +1208,7 @@ paths:
               - `spotify:episode:{id}`
               - `spotify:show:{id}`
               - `spotify:audiobook:{id}`
+              - `spotify:artist:{id}`
               - `spotify:user:{id}`
               - `spotify:playlist:{id}`
             example: spotify:track:7a3LWj5xSFhFRYmztS8wgK,spotify:album:4aawyAB9vmqN3uQ7FjRGTy
@@ -1588,7 +1232,9 @@ paths:
       security:
         - oauth_2_0:
             - user-library-modify
+        - oauth_2_0:
             - user-follow-modify
+        - oauth_2_0:
             - playlist-modify-public
   /me/library/contains:
     get:
@@ -1666,111 +1312,6 @@ paths:
       security:
         - oauth_2_0:
             - user-library-read
-    put:
-      deprecated: true
-      tags:
-        - Albums
-        - Library
-      operationId: save-albums-user
-      summary: |
-        Save Albums for Current User
-      description: |
-        Save one or more albums to the current user's 'Your Music' library.
-
-        **Note:** This endpoint is deprecated. Use [Save Items to Library](/documentation/web-api/reference/save-library-items) instead.
-      parameters:
-        - $ref: '#/components/parameters/QueryAlbumIds'
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
-              properties:
-                ids:
-                  type: array
-                  description: |
-                    A JSON array of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). For example: `["4iV5W9uYEdYUVa79Axb7Rh", "1301WleyT98MSxVHPZCA6M"]`<br/>A maximum of 50 items can be specified in one request. _**Note**: if the `ids` parameter is present in the query string, any IDs listed here in the body will be ignored._
-                  items:
-                    type: string
-      responses:
-        '200':
-          description: The album is saved
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0:
-            - user-library-modify
-    delete:
-      deprecated: true
-      tags:
-        - Albums
-        - Library
-      operationId: remove-albums-user
-      summary: |
-        Remove Users' Saved Albums
-      description: |
-        Remove one or more albums from the current user's 'Your Music' library.
-
-        **Note:** This endpoint is deprecated. Use [Remove Items from Library](/documentation/web-api/reference/remove-library-items) instead.
-      parameters:
-        - $ref: '#/components/parameters/QueryAlbumIds'
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
-              properties:
-                ids:
-                  type: array
-                  description: |
-                    A JSON array of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). For example: `["4iV5W9uYEdYUVa79Axb7Rh", "1301WleyT98MSxVHPZCA6M"]`<br/>A maximum of 50 items can be specified in one request. _**Note**: if the `ids` parameter is present in the query string, any IDs listed here in the body will be ignored._
-                  items:
-                    type: string
-      responses:
-        '200':
-          description: Album(s) have been removed from the library
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0:
-            - user-library-modify
-  /me/albums/contains:
-    get:
-      tags:
-        - Albums
-        - Library
-      operationId: check-users-saved-albums
-      summary: |
-        Check User's Saved Albums
-      deprecated: true
-      description: |
-        Check if one or more albums is already saved in the current Spotify user's 'Your Music' library.
-
-        **Note:** This endpoint is deprecated. Use [Check User's Saved Items](/documentation/web-api/reference/check-library-contains) instead.
-      parameters:
-        - $ref: '#/components/parameters/QueryAlbumIds'
-      responses:
-        '200':
-          $ref: '#/components/responses/ArrayOfBooleans'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0:
-            - user-library-read
   /me/tracks:
     get:
       tags:
@@ -1788,131 +1329,6 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/PagingSavedTrackObject'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0:
-            - user-library-read
-    put:
-      deprecated: true
-      tags:
-        - Tracks
-        - Library
-      operationId: save-tracks-user
-      summary: |
-        Save Tracks for Current User
-      description: |
-        Save one or more tracks to the current user's 'Your Music' library.
-
-        **Note:** This endpoint is deprecated. Use [Save Items to Library](/documentation/web-api/reference/save-library-items) instead.
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
-              required:
-                - uris
-              properties:
-                ids:
-                  type: array
-                  description: |
-                    A JSON array of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). For example: `["4iV5W9uYEdYUVa79Axb7Rh", "1301WleyT98MSxVHPZCA6M"]`<br/>A maximum of 50 items can be specified in one request. _**Note**: if the `timestamped_ids` is present in the body, any IDs listed in the query parameters (deprecated) or the `ids` field in the body will be ignored._
-                  items:
-                    type: string
-                timestamped_ids:
-                  type: array
-                  description: |
-                    A JSON array of objects containing track IDs with their corresponding timestamps. Each object must include a track ID and an `added_at` timestamp. This allows you to specify when tracks were added to maintain a specific chronological order in the user's library.<br/>A maximum of 50 items can be specified in one request. _**Note**: if the `timestamped_ids` is present in the body, any IDs listed in the query parameters (deprecated) or the `ids` field in the body will be ignored._
-                  items:
-                    type: object
-                    required:
-                      - id
-                      - added_at
-                    properties:
-                      id:
-                        type: string
-                        description: |
-                          The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) for the track.
-                      added_at:
-                        type: string
-                        format: date-time
-                        x-spotify-docs-type: Timestamp
-                        description: |
-                          The timestamp when the track was added to the library. Use ISO 8601 format with UTC timezone (e.g., `2023-01-15T14:30:00Z`). You can specify past timestamps to insert tracks at specific positions in the library's chronological order. The API uses minute-level granularity for ordering, though the timestamp supports millisecond precision.
-      responses:
-        '200':
-          description: Track saved
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0:
-            - user-library-modify
-    delete:
-      deprecated: true
-      tags:
-        - Tracks
-        - Library
-      operationId: remove-tracks-user
-      summary: |
-        Remove User's Saved Tracks
-      description: |
-        Remove one or more tracks from the current user's 'Your Music' library.
-
-        **Note:** This endpoint is deprecated. Use [Remove Items from Library](/documentation/web-api/reference/remove-library-items) instead.
-      parameters:
-        - $ref: '#/components/parameters/QueryTrackIds'
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
-              properties:
-                ids:
-                  type: array
-                  description: |
-                    A JSON array of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). For example: `["4iV5W9uYEdYUVa79Axb7Rh", "1301WleyT98MSxVHPZCA6M"]`<br/>A maximum of 50 items can be specified in one request. _**Note**: if the `ids` parameter is present in the query string, any IDs listed here in the body will be ignored._
-                  items:
-                    type: string
-      responses:
-        '200':
-          description: Track removed
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0:
-            - user-library-modify
-  /me/tracks/contains:
-    get:
-      tags:
-        - Tracks
-        - Library
-      operationId: check-users-saved-tracks
-      summary: |
-        Check User's Saved Tracks
-      deprecated: true
-      description: |
-        Check if one or more tracks is already saved in the current Spotify user's 'Your Music' library.
-
-        **Note:** This endpoint is deprecated. Use [Check User's Saved Items](/documentation/web-api/reference/check-library-contains) instead.
-      parameters:
-        - $ref: '#/components/parameters/QueryTrackIds'
-      responses:
-        '200':
-          $ref: '#/components/responses/ArrayOfBooleans'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1948,130 +1364,6 @@ paths:
       security:
         - oauth_2_0:
             - user-library-read
-            - user-read-playback-position
-    put:
-      deprecated: true
-      tags:
-        - Episodes
-        - Library
-      operationId: save-episodes-user
-      summary: |
-        Save Episodes for Current User
-      description: |
-        Save one or more episodes to the current user's library.
-
-        **Note:** This endpoint is deprecated. Use [Save Items to Library](/documentation/web-api/reference/save-library-items) instead.
-      parameters:
-        - name: ids
-          required: true
-          in: query
-          schema:
-            title: Spotify Episodes IDs
-            description: |
-              A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). Maximum: 50 IDs.
-            example: 77o6BIVlYM3msb4MMIL1jH,0Q86acNRm6V9GYx55SXKwf
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
-              required:
-                - uris
-              properties:
-                ids:
-                  type: array
-                  description: |
-                    A JSON array of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). <br/>A maximum of 50 items can be specified in one request. _**Note**: if the `ids` parameter is present in the query string, any IDs listed here in the body will be ignored._
-                  items:
-                    type: string
-      responses:
-        '200':
-          description: Episode saved
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0:
-            - user-library-modify
-    delete:
-      deprecated: true
-      tags:
-        - Episodes
-        - Library
-      operationId: remove-episodes-user
-      summary: |
-        Remove User's Saved Episodes
-      description: |
-        Remove one or more episodes from the current user's library.
-
-        **Note:** This endpoint is deprecated. Use [Remove Items from Library](/documentation/web-api/reference/remove-library-items) instead.
-      parameters:
-        - $ref: '#/components/parameters/QueryTrackIds'
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
-              properties:
-                ids:
-                  type: array
-                  description: |
-                    A JSON array of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). <br/>A maximum of 50 items can be specified in one request. _**Note**: if the `ids` parameter is present in the query string, any IDs listed here in the body will be ignored._
-                  items:
-                    type: string
-      responses:
-        '200':
-          description: Episode removed
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0:
-            - user-library-modify
-  /me/episodes/contains:
-    get:
-      tags:
-        - Episodes
-        - Library
-      operationId: check-users-saved-episodes
-      summary: |
-        Check User's Saved Episodes
-      deprecated: true
-      description: |
-        Check if one or more episodes is already saved in the current Spotify user's 'Your Episodes' library.
-
-        **Note:** This endpoint is deprecated. Use [Check User's Saved Items](/documentation/web-api/reference/check-library-contains) instead.
-      parameters:
-        - name: ids
-          required: true
-          in: query
-          schema:
-            title: Spotify Episode IDs
-            description: |
-              A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids) for the episodes. Maximum: 50 IDs.
-            example: 77o6BIVlYM3msb4MMIL1jH,0Q86acNRm6V9GYx55SXKwf
-            type: string
-      responses:
-        '200':
-          $ref: '#/components/responses/ArrayOfBooleans'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0:
-            - user-library-read
   /me/shows:
     get:
       tags:
@@ -2094,86 +1386,6 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
         '200':
           $ref: '#/components/responses/PagingSavedShowObject'
-      security:
-        - oauth_2_0:
-            - user-library-read
-    put:
-      deprecated: true
-      tags:
-        - Shows
-        - Library
-      operationId: save-shows-user
-      summary: |
-        Save Shows for Current User
-      description: |
-        Save one or more shows to current Spotify user's library.
-
-        **Note:** This endpoint is deprecated. Use [Save Items to Library](/documentation/web-api/reference/save-library-items) instead.
-      parameters:
-        - $ref: '#/components/parameters/QueryShowIds'
-      responses:
-        '200':
-          description: Show saved
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0:
-            - user-library-modify
-    delete:
-      deprecated: true
-      tags:
-        - Shows
-        - Library
-      operationId: remove-shows-user
-      summary: |
-        Remove User's Saved Shows
-      description: |
-        Delete one or more shows from current Spotify user's library.
-
-        **Note:** This endpoint is deprecated. Use [Remove Items from Library](/documentation/web-api/reference/remove-library-items) instead.
-      parameters:
-        - $ref: '#/components/parameters/QueryShowIds'
-        - $ref: '#/components/parameters/QueryMarket'
-      responses:
-        '200':
-          description: Show removed
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0:
-            - user-library-modify
-  /me/shows/contains:
-    get:
-      tags:
-        - Shows
-        - Library
-      operationId: check-users-saved-shows
-      summary: |
-        Check User's Saved Shows
-      deprecated: true
-      description: |
-        Check if one or more shows is already saved in the current Spotify user's library.
-
-        **Note:** This endpoint is deprecated. Use [Check User's Saved Items](/documentation/web-api/reference/check-library-contains) instead.
-      parameters:
-        - $ref: '#/components/parameters/QueryShowIds'
-      responses:
-        '200':
-          $ref: '#/components/responses/ArrayOfBooleans'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
       security:
         - oauth_2_0:
             - user-library-read
@@ -2222,336 +1434,6 @@ paths:
       security:
         - oauth_2_0:
             - user-top-read
-  /users/{user_id}:
-    get:
-      deprecated: true
-      tags:
-        - Users
-      operationId: get-users-profile
-      summary: |
-        Get User's Profile
-      description: |
-        Get public profile information about a Spotify user.
-      parameters:
-        - $ref: '#/components/parameters/PathUserId'
-      responses:
-        '200':
-          $ref: '#/components/responses/OnePublicUser'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0: []
-  /users/{user_id}/playlists:
-    get:
-      deprecated: true
-      tags:
-        - Playlists
-        - Users
-      operationId: get-list-users-playlists
-      summary: |
-        Get User's Playlists
-      description: |
-        Get a list of the playlists owned or followed by a Spotify user.
-      parameters:
-        - $ref: '#/components/parameters/PathUserId'
-        - $ref: '#/components/parameters/QueryLimit'
-        - name: offset
-          required: false
-          in: query
-          schema:
-            title: Offset
-            description: |
-              The index of the first playlist to return. Default:
-              0 (the first object). Maximum offset: 100.000\. Use with `limit` to get the
-              next set of playlists.
-            default: 0
-            example: 5
-            type: integer
-      responses:
-        '200':
-          $ref: '#/components/responses/PagedPlaylists'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0:
-            - playlist-read-private
-            - playlist-read-collaborative
-    post:
-      tags:
-        - Playlists
-        - Library
-      operationId: create-playlist-for-user
-      deprecated: true
-      summary: |
-        Create Playlist for user
-      description: |
-        **Deprecated**: Use [Create Playlist](/documentation/web-api/reference/create-playlist) instead.
-
-        Create a playlist for a Spotify user. (The playlist will be empty until
-        you [add tracks](/documentation/web-api/reference/add-tracks-to-playlist).)
-        Each user is generally limited to a maximum of 11000 playlists.
-      parameters:
-        - $ref: '#/components/parameters/PathUserId'
-      requestBody:
-        content:
-          application/json:
-            schema:
-              example:
-                name: New Playlist
-                description: New playlist description
-                public: false
-              type: object
-              additionalProperties: true
-              required:
-                - name
-              properties:
-                name:
-                  type: string
-                  description: |
-                    The name for the new playlist, for example `"Your Coolest Playlist"`. This name does not need to be unique; a user may have several playlists with the same name.
-                public:
-                  type: boolean
-                  description: |
-                    Defaults to `true`. The playlist's public/private status (if it should be added to the user's profile or not): `true` the playlist will be public, `false` the playlist will be private. To be able to create private playlists, the user must have granted the `playlist-modify-private` [scope](/documentation/web-api/concepts/scopes/#list-of-scopes). For more about public/private status, see [Working with Playlists](/documentation/web-api/concepts/playlists)
-                collaborative:
-                  type: boolean
-                  description: |
-                    Defaults to `false`. If `true` the playlist will be collaborative. _**Note**: to create a collaborative playlist you must also set `public` to `false`. To create collaborative playlists you must have granted `playlist-modify-private` and `playlist-modify-public` [scopes](/documentation/web-api/concepts/scopes/#list-of-scopes)._
-                description:
-                  type: string
-                  description: |
-                    value for playlist description as displayed in Spotify Clients and in the Web API.
-      responses:
-        '201':
-          $ref: '#/components/responses/OnePlaylist'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0:
-            - playlist-modify-public
-            - playlist-modify-private
-  /playlists/{playlist_id}/followers:
-    put:
-      deprecated: true
-      tags:
-        - Users
-        - Playlists
-      operationId: follow-playlist
-      description: |
-        Add the current user as a follower of a playlist.
-
-        **Note:** This endpoint is deprecated. Use [Save Items to Library](/documentation/web-api/reference/save-library-items) instead.
-      summary: |
-        Follow Playlist
-      parameters:
-        - $ref: '#/components/parameters/PathPlaylistId'
-      requestBody:
-        content:
-          application/json:
-            schema:
-              example:
-                public: false
-              type: object
-              additionalProperties: true
-              properties:
-                public:
-                  type: boolean
-                  description: |
-                    Defaults to `true`. If `true` the playlist will be included in user's public playlists (added to profile), if `false` it will remain private. For more about public/private status, see [Working with Playlists](/documentation/web-api/concepts/playlists)
-      responses:
-        '200':
-          description: Playlist followed
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0:
-            - playlist-modify-public
-            - playlist-modify-private
-    delete:
-      deprecated: true
-      tags:
-        - Users
-        - Playlists
-      operationId: unfollow-playlist
-      summary: |
-        Unfollow Playlist
-      description: |
-        Remove the current user as a follower of a playlist.
-
-        **Note:** This endpoint is deprecated. Use [Remove Items from Library](/documentation/web-api/reference/remove-library-items) instead.
-      parameters:
-        - $ref: '#/components/parameters/PathPlaylistId'
-      responses:
-        '200':
-          description: Playlist unfollowed
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0:
-            - playlist-modify-public
-            - playlist-modify-private
-  /browse/featured-playlists:
-    get:
-      deprecated: true
-      tags:
-        - Playlists
-      operationId: get-featured-playlists
-      x-spotify-policy-list:
-        - $ref: '#/components/x-spotify-policy/policies/MultipleIntegrations'
-      summary: |
-        Get Featured Playlists
-      description: |
-        Get a list of Spotify featured playlists (shown, for example, on a Spotify player's 'Browse' tab).
-      parameters:
-        - name: locale
-          required: false
-          in: query
-          schema:
-            title: Locale
-            description: |
-              The desired language, consisting of an [ISO 639-1](http://en.wikipedia.org/wiki/ISO_639-1) language code and an [ISO 3166-1 alpha-2 country code](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2), joined by an underscore. For example: `es_MX`, meaning &quot;Spanish (Mexico)&quot;. Provide this parameter if you want the category strings returned in a particular language.<br/> _**Note**: if `locale` is not supplied, or if the specified language is not available, the category strings returned will be in the Spotify default language (American English)._
-            example: sv_SE
-            type: string
-        - $ref: '#/components/parameters/QueryLimit'
-        - $ref: '#/components/parameters/QueryOffset'
-      responses:
-        '200':
-          $ref: '#/components/responses/PagedFeaturedPlaylists'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0: []
-  /browse/categories:
-    get:
-      deprecated: true
-      tags:
-        - Categories
-      operationId: get-categories
-      summary: |
-        Get Several Browse Categories
-      description: |
-        Get a list of categories used to tag items in Spotify (on, for example, the Spotify player’s “Browse” tab).
-      parameters:
-        - name: locale
-          required: false
-          in: query
-          schema:
-            title: Locale
-            description: |
-              The desired language, consisting of an [ISO 639-1](http://en.wikipedia.org/wiki/ISO_639-1) language code and an [ISO 3166-1 alpha-2 country code](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2), joined by an underscore. For example: `es_MX`, meaning &quot;Spanish (Mexico)&quot;. Provide this parameter if you want the category strings returned in a particular language.<br/> _**Note**: if `locale` is not supplied, or if the specified language is not available, the category strings returned will be in the Spotify default language (American English)._
-            example: sv_SE
-            type: string
-        - $ref: '#/components/parameters/QueryLimit'
-        - $ref: '#/components/parameters/QueryOffset'
-      responses:
-        '200':
-          $ref: '#/components/responses/PagedCategories'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0: []
-  /browse/categories/{category_id}:
-    get:
-      deprecated: true
-      tags:
-        - Categories
-      operationId: get-a-category
-      summary: |
-        Get Single Browse Category
-      description: |
-        Get a single category used to tag items in Spotify (on, for example, the Spotify player’s “Browse” tab).
-      parameters:
-        - name: category_id
-          required: true
-          in: path
-          schema:
-            title: Category ID
-            description: |
-              The [Spotify category ID](/documentation/web-api/concepts/spotify-uris-ids) for the category.
-            example: dinner
-            type: string
-        - name: locale
-          required: false
-          in: query
-          schema:
-            title: Locale
-            description: |
-              The desired language, consisting of an [ISO 639-1](http://en.wikipedia.org/wiki/ISO_639-1) language code and an [ISO 3166-1 alpha-2 country code](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2), joined by an underscore. For example: `es_MX`, meaning &quot;Spanish (Mexico)&quot;. Provide this parameter if you want the category strings returned in a particular language.<br/> _**Note**: if `locale` is not supplied, or if the specified language is not available, the category strings returned will be in the Spotify default language (American English)._
-            example: sv_SE
-            type: string
-      responses:
-        '200':
-          $ref: '#/components/responses/OneCategory'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0: []
-  /browse/categories/{category_id}/playlists:
-    get:
-      deprecated: true
-      tags:
-        - Playlists
-        - Categories
-      operationId: get-a-categories-playlists
-      summary: |
-        Get Category's Playlists
-      description: |
-        Get a list of Spotify playlists tagged with a particular category.
-      parameters:
-        - name: category_id
-          required: true
-          in: path
-          schema:
-            title: Category ID
-            description: |
-              The [Spotify category ID](/documentation/web-api/concepts/spotify-uris-ids) for the category.
-            example: dinner
-            type: string
-        - $ref: '#/components/parameters/QueryLimit'
-        - $ref: '#/components/parameters/QueryOffset'
-      responses:
-        '200':
-          $ref: '#/components/responses/PagedFeaturedPlaylists'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0: []
   /playlists/{playlist_id}/images:
     get:
       tags:
@@ -2593,7 +1475,6 @@ paths:
               example: /9j/2wCEABoZGSccJz4lJT5CLy8vQkc9Ozs9R0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0cBHCcnMyYzPSYmPUc9Mj1HR0dEREdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR//dAAQAAf/uAA5BZG9iZQBkwAAAAAH/wAARCAABAAEDACIAAREBAhEB/8QASwABAQAAAAAAAAAAAAAAAAAAAAYBAQAAAAAAAAAAAAAAAAAAAAAQAQAAAAAAAAAAAAAAAAAAAAARAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwAAARECEQA/AJgAH//Z
               format: byte
               type: string
-              required: true
               description: Base64 encoded JPEG image data, maximum payload size is 256 KB.
       responses:
         '202':
@@ -2609,32 +1490,6 @@ paths:
             - ugc-image-upload
             - playlist-modify-public
             - playlist-modify-private
-  /browse/new-releases:
-    get:
-      deprecated: true
-      tags:
-        - Albums
-      operationId: get-new-releases
-      x-spotify-policy-list:
-        - $ref: '#/components/x-spotify-policy/policies/MultipleIntegrations'
-      summary: |
-        Get New Releases
-      description: |
-        Get a list of new album releases featured in Spotify (shown, for example, on a Spotify player’s “Browse” tab).
-      parameters:
-        - $ref: '#/components/parameters/QueryLimit'
-        - $ref: '#/components/parameters/QueryOffset'
-      responses:
-        '200':
-          $ref: '#/components/responses/PagedAlbums'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0: []
   /me/following:
     get:
       tags:
@@ -2691,796 +1546,6 @@ paths:
       security:
         - oauth_2_0:
             - user-follow-read
-    put:
-      deprecated: true
-      tags:
-        - Users
-        - Artists
-        - Library
-      operationId: follow-artists-users
-      summary: |
-        Follow Artists or Users
-      description: |
-        Add the current user as a follower of one or more artists or other Spotify users.
-
-        **Note:** This endpoint is deprecated. Use [Save Items to Library](/documentation/web-api/reference/save-library-items) instead.
-      parameters:
-        - name: type
-          required: true
-          in: query
-          schema:
-            title: Item Type
-            description: |
-              The ID type.
-            enum:
-              - artist
-              - user
-            example: artist
-            type: string
-        - name: ids
-          required: true
-          in: query
-          schema:
-            title: Spotify IDs
-            description: |
-              A comma-separated list of the artist or the user [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids).
-              A maximum of 50 IDs can be sent in one request.
-            example: 2CIMQHirSU0MQqyYHq0eOx,57dN52uHvrHOxijzpIgu3E,1vCWHaC5f2uS3yhpwWbIA6
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
-              required:
-                - ids
-              properties:
-                ids:
-                  type: array
-                  description: |
-                    A JSON array of the artist or user [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids).
-                    For example: `{ids:["74ASZWbe4lXaubB36ztrGX", "08td7MxkoHQkXnWAYD8d6Q"]}`. A maximum of 50 IDs can be sent in one request. _**Note**: if the `ids` parameter is present in the query string, any IDs listed here in the body will be ignored._
-                  items:
-                    type: string
-
-      responses:
-        '204':
-          description: Artist or user followed
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0:
-            - user-follow-modify
-    delete:
-      deprecated: true
-      tags:
-        - Users
-        - Artists
-        - Library
-      operationId: unfollow-artists-users
-      summary: |
-        Unfollow Artists or Users
-      description: |
-        Remove the current user as a follower of one or more artists or other Spotify users.
-
-        **Note:** This endpoint is deprecated. Use [Remove Items from Library](/documentation/web-api/reference/remove-library-items) instead.
-      parameters:
-        - name: type
-          required: true
-          in: query
-          schema:
-            title: Item Type
-            description: |
-              The ID type: either `artist` or `user`.
-            enum:
-              - artist
-              - user
-            example: artist
-            type: string
-        - name: ids
-          required: true
-          in: query
-          schema:
-            title: Spotify IDs
-            description: |
-              A comma-separated list of the artist or the user [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). For example: `ids=74ASZWbe4lXaubB36ztrGX,08td7MxkoHQkXnWAYD8d6Q`. A maximum of 50 IDs can be sent in one request.
-            example: 2CIMQHirSU0MQqyYHq0eOx,57dN52uHvrHOxijzpIgu3E,1vCWHaC5f2uS3yhpwWbIA6
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
-              properties:
-                ids:
-                  type: array
-                  description: |
-                    A JSON array of the artist or user [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). For example: `{ids:["74ASZWbe4lXaubB36ztrGX", "08td7MxkoHQkXnWAYD8d6Q"]}`. A maximum of 50 IDs can be sent in one request. _**Note**: if the `ids` parameter is present in the query string, any IDs listed here in the body will be ignored._
-                  items:
-                    type: string
-      responses:
-        '204':
-          description: Artist or user unfollowed
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0:
-            - user-follow-modify
-  /me/following/contains:
-    get:
-      tags:
-        - Users
-        - Artists
-        - Library
-      operationId: check-current-user-follows
-      summary: |
-        Check If User Follows Artists or Users
-      deprecated: true
-      description: |
-        Check to see if the current user is following one or more artists or other Spotify users.
-
-        **Note:** This endpoint is deprecated. Use [Check User's Saved Items](/documentation/web-api/reference/check-library-contains) instead.
-      parameters:
-        - name: type
-          required: true
-          in: query
-          schema:
-            title: Item Type
-            description: |
-              The ID type: either `artist` or `user`.
-            enum:
-              - artist
-              - user
-            example: artist
-            type: string
-        - name: ids
-          required: true
-          in: query
-          schema:
-            title: Spotify IDs
-            description: |
-              A comma-separated list of the artist or the user [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids) to check. For example: `ids=74ASZWbe4lXaubB36ztrGX,08td7MxkoHQkXnWAYD8d6Q`. A maximum of 50 IDs can be sent in one request.
-            example: 2CIMQHirSU0MQqyYHq0eOx,57dN52uHvrHOxijzpIgu3E,1vCWHaC5f2uS3yhpwWbIA6
-            type: string
-      responses:
-        '200':
-          $ref: '#/components/responses/ArrayOfBooleans'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0:
-            - user-follow-read
-  /playlists/{playlist_id}/followers/contains:
-    get:
-      tags:
-        - Users
-        - Playlists
-      operationId: check-if-user-follows-playlist
-      summary: |
-        Check if Current User Follows Playlist
-      deprecated: true
-      description: |
-        Check to see if the current user is following a specified playlist.
-
-        **Note:** This endpoint is deprecated. Use [Check User's Saved Items](/documentation/web-api/reference/check-library-contains) instead.
-      parameters:
-        - $ref: '#/components/parameters/PathPlaylistId'
-        - name: ids
-          required: false
-          in: query
-          schema:
-            title: Spotify user IDs
-            description: |
-              **Deprecated** A single item list containing current user's [Spotify Username](/documentation/web-api/concepts/spotify-uris-ids). Maximum: 1 id.
-            example: jmperezperez
-            type: string
-      responses:
-        '200':
-          $ref: '#/components/responses/SingletonArrayOfBoolean'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0: []
-  /audio-features:
-    get:
-      deprecated: true
-      tags:
-        - Tracks
-      operationId: get-several-audio-features
-      x-spotify-policy-list:
-        - $ref: '#/components/x-spotify-policy/policies/MachineLearning'
-      summary: |
-        Get Several Tracks' Audio Features
-      description: |
-        Get audio features for multiple tracks based on their Spotify IDs.
-      parameters:
-        - name: ids
-          required: true
-          in: query
-          schema:
-            title: Spotify Track IDs
-            description: |
-              A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids)
-              for the tracks. Maximum: 100 IDs.
-            example: 7ouMYWpwJ422jRcDASZB7P,4VqPOruhp5EdPBeR92t6lQ,2takcwOaAZWiXQijPHIx7B
-            type: string
-      responses:
-        '200':
-          $ref: '#/components/responses/ManyAudioFeatures'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0: []
-  /audio-features/{id}:
-    get:
-      deprecated: true
-      tags:
-        - Tracks
-      operationId: get-audio-features
-      x-spotify-policy-list:
-        - $ref: '#/components/x-spotify-policy/policies/MachineLearning'
-      summary: |
-        Get Track's Audio Features
-      description: |
-        Get audio feature information for a single track identified by its unique
-        Spotify ID.
-      parameters:
-        - name: id
-          required: true
-          in: path
-          schema:
-            title: Spotify Track ID
-            description: |
-              The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) for the track.
-            example: 11dFghVXANMlKmJXsNCbNl
-            type: string
-      responses:
-        '200':
-          $ref: '#/components/responses/OneAudioFeatures'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0: []
-  /audio-analysis/{id}:
-    get:
-      deprecated: true
-      tags:
-        - Tracks
-      operationId: get-audio-analysis
-      summary: |
-        Get Track's Audio Analysis
-      description: |
-        Get a low-level audio analysis for a track in the Spotify catalog. The audio analysis describes the track’s structure and musical content, including rhythm, pitch, and timbre.
-      parameters:
-        - name: id
-          required: true
-          in: path
-          schema:
-            title: Spotify Track ID
-            description: |
-              The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids)
-              for the track.
-            example: 11dFghVXANMlKmJXsNCbNl
-            type: string
-      responses:
-        '200':
-          $ref: '#/components/responses/OneAudioAnalysis'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0: []
-  /recommendations:
-    get:
-      deprecated: true
-      tags:
-        - Tracks
-      operationId: get-recommendations
-      x-spotify-policy-list:
-        - $ref: '#/components/x-spotify-policy/policies/MachineLearning'
-      summary: |
-        Get Recommendations
-      description: |
-        Recommendations are generated based on the available information for a given seed entity and matched against similar artists and tracks. If there is sufficient information about the provided seeds, a list of tracks will be returned together with pool size details.
-
-        For artists and tracks that are very new or obscure there might not be enough data to generate a list of tracks.
-      parameters:
-        - name: limit
-          required: false
-          in: query
-          schema:
-            title: Limit
-            description: |
-              The target size of the list of recommended tracks. For seeds with unusually small pools or when highly restrictive filtering is applied, it may be impossible to generate the requested number of recommended tracks. Debugging information for such cases is available in the response. Default: 20\. Minimum: 1\. Maximum: 100.
-            default: 20
-            example: 10
-            type: integer
-            minimum: 1
-            maximum: 100
-        - $ref: '#/components/parameters/QueryMarket'
-        - name: seed_artists
-          required: true
-          in: query
-          schema:
-            title: Spotify Artist ID Seeds
-            description: |
-              A comma separated list of [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids) for seed artists.  Up to 5 seed values may be provided in any combination of `seed_artists`, `seed_tracks` and `seed_genres`.<br/> _**Note**: only required if `seed_genres` and `seed_tracks` are not set_.
-            example: 4NHQUGzhtTLFvgF5SZesLK
-            type: string
-        - name: seed_genres
-          required: true
-          in: query
-          schema:
-            title: Genres Seeds
-            description: |
-              A comma separated list of any genres in the set of [available genre seeds](/documentation/web-api/reference/get-recommendation-genres). Up to 5 seed values may be provided in any combination of `seed_artists`, `seed_tracks` and `seed_genres`.<br/> _**Note**: only required if `seed_artists` and `seed_tracks` are not set_.
-            example: classical,country
-            type: string
-        - name: seed_tracks
-          required: true
-          in: query
-          schema:
-            title: Spotify Track ID Seeds
-            description: |
-              A comma separated list of [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids) for a seed track.  Up to 5 seed values may be provided in any combination of `seed_artists`, `seed_tracks` and `seed_genres`.<br/> _**Note**: only required if `seed_artists` and `seed_genres` are not set_.
-            example: 0c6xIDDpzE81m2q797ordA
-            type: string
-        - name: min_acousticness
-          required: false
-          in: query
-          schema:
-            title: Min. Acousticness
-            description: |
-              For each tunable track attribute, a hard floor on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `min_tempo=140` would restrict results to only those tracks with a tempo of greater than 140 beats per minute.
-            type: number
-            minimum: 0
-            maximum: 1
-        - name: max_acousticness
-          required: false
-          in: query
-          schema:
-            title: Max. Acousticness
-            description: |
-              For each tunable track attribute, a hard ceiling on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `max_instrumentalness=0.35` would filter out most tracks that are likely to be instrumental.
-            type: number
-            minimum: 0
-            maximum: 1
-        - name: target_acousticness
-          required: false
-          in: query
-          schema:
-            title: Target Acousticness
-            description: |
-              For each of the tunable track attributes (below) a target value may be provided. Tracks with the attribute values nearest to the target values will be preferred. For example, you might request `target_energy=0.6` and `target_danceability=0.8`. All target values will be weighed equally in ranking results.
-            type: number
-            minimum: 0
-            maximum: 1
-        - name: min_danceability
-          required: false
-          in: query
-          schema:
-            title: Min. Danceability
-            description: |
-              For each tunable track attribute, a hard floor on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `min_tempo=140` would restrict results to only those tracks with a tempo of greater than 140 beats per minute.
-            type: number
-            minimum: 0
-            maximum: 1
-        - name: max_danceability
-          required: false
-          in: query
-          schema:
-            title: Max. Danceability
-            description: |
-              For each tunable track attribute, a hard ceiling on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `max_instrumentalness=0.35` would filter out most tracks that are likely to be instrumental.
-            type: number
-            minimum: 0
-            maximum: 1
-        - name: target_danceability
-          required: false
-          in: query
-          schema:
-            title: Target Danceability
-            description: |
-              For each of the tunable track attributes (below) a target value may be provided. Tracks with the attribute values nearest to the target values will be preferred. For example, you might request `target_energy=0.6` and `target_danceability=0.8`. All target values will be weighed equally in ranking results.
-            type: number
-            minimum: 0
-            maximum: 1
-        - name: min_duration_ms
-          required: false
-          in: query
-          schema:
-            title: Min. Duration (ms)
-            description: |
-              For each tunable track attribute, a hard floor on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `min_tempo=140` would restrict results to only those tracks with a tempo of greater than 140 beats per minute.
-            type: integer
-        - name: max_duration_ms
-          required: false
-          in: query
-          schema:
-            title: Max. Duration (ms)
-            description: |
-              For each tunable track attribute, a hard ceiling on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `max_instrumentalness=0.35` would filter out most tracks that are likely to be instrumental.
-            type: integer
-        - name: target_duration_ms
-          required: false
-          in: query
-          schema:
-            title: Target Duration (ms)
-            description: Target duration of the track (ms)
-            type: integer
-        - name: min_energy
-          required: false
-          in: query
-          schema:
-            title: Min. Energy
-            description: |
-              For each tunable track attribute, a hard floor on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `min_tempo=140` would restrict results to only those tracks with a tempo of greater than 140 beats per minute.
-            type: number
-            minimum: 0
-            maximum: 1
-        - name: max_energy
-          required: false
-          in: query
-          schema:
-            title: Max. Energy
-            description: |
-              For each tunable track attribute, a hard ceiling on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `max_instrumentalness=0.35` would filter out most tracks that are likely to be instrumental.
-            type: number
-            minimum: 0
-            maximum: 1
-        - name: target_energy
-          required: false
-          in: query
-          schema:
-            title: Target Energy
-            description: |
-              For each of the tunable track attributes (below) a target value may be provided. Tracks with the attribute values nearest to the target values will be preferred. For example, you might request `target_energy=0.6` and `target_danceability=0.8`. All target values will be weighed equally in ranking results.
-            type: number
-            minimum: 0
-            maximum: 1
-        - name: min_instrumentalness
-          required: false
-          in: query
-          schema:
-            title: Min. Instrumentalness
-            description: |
-              For each tunable track attribute, a hard floor on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `min_tempo=140` would restrict results to only those tracks with a tempo of greater than 140 beats per minute.
-            type: number
-            minimum: 0
-            maximum: 1
-        - name: max_instrumentalness
-          required: false
-          in: query
-          schema:
-            title: Max. Instrumentalness
-            description: |
-              For each tunable track attribute, a hard ceiling on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `max_instrumentalness=0.35` would filter out most tracks that are likely to be instrumental.
-            type: number
-            minimum: 0
-            maximum: 1
-        - name: target_instrumentalness
-          required: false
-          in: query
-          schema:
-            title: Target Instrumentalness
-            description: |
-              For each of the tunable track attributes (below) a target value may be provided. Tracks with the attribute values nearest to the target values will be preferred. For example, you might request `target_energy=0.6` and `target_danceability=0.8`. All target values will be weighed equally in ranking results.
-            type: number
-            minimum: 0
-            maximum: 1
-        - name: min_key
-          required: false
-          in: query
-          schema:
-            title: Min. Key
-            description: |
-              For each tunable track attribute, a hard floor on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `min_tempo=140` would restrict results to only those tracks with a tempo of greater than 140 beats per minute.
-            type: integer
-            minimum: 0
-            maximum: 11
-        - name: max_key
-          required: false
-          in: query
-          schema:
-            title: Max. Key
-            description: |
-              For each tunable track attribute, a hard ceiling on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `max_instrumentalness=0.35` would filter out most tracks that are likely to be instrumental.
-            type: integer
-            minimum: 0
-            maximum: 11
-        - name: target_key
-          required: false
-          in: query
-          schema:
-            title: Target Key
-            description: |
-              For each of the tunable track attributes (below) a target value may be provided. Tracks with the attribute values nearest to the target values will be preferred. For example, you might request `target_energy=0.6` and `target_danceability=0.8`. All target values will be weighed equally in ranking results.
-            type: integer
-            minimum: 0
-            maximum: 11
-        - name: min_liveness
-          required: false
-          in: query
-          schema:
-            title: Min. Liveness
-            description: |
-              For each tunable track attribute, a hard floor on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `min_tempo=140` would restrict results to only those tracks with a tempo of greater than 140 beats per minute.
-            type: number
-            minimum: 0
-            maximum: 1
-        - name: max_liveness
-          required: false
-          in: query
-          schema:
-            title: Max. Liveness
-            description: |
-              For each tunable track attribute, a hard ceiling on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `max_instrumentalness=0.35` would filter out most tracks that are likely to be instrumental.
-            type: number
-            minimum: 0
-            maximum: 1
-        - name: target_liveness
-          required: false
-          in: query
-          schema:
-            title: Target Liveness
-            description: |
-              For each of the tunable track attributes (below) a target value may be provided. Tracks with the attribute values nearest to the target values will be preferred. For example, you might request `target_energy=0.6` and `target_danceability=0.8`. All target values will be weighed equally in ranking results.
-            type: number
-            minimum: 0
-            maximum: 1
-        - name: min_loudness
-          required: false
-          in: query
-          schema:
-            title: Min. Loudness
-            description: |
-              For each tunable track attribute, a hard floor on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `min_tempo=140` would restrict results to only those tracks with a tempo of greater than 140 beats per minute.
-            type: number
-        - name: max_loudness
-          required: false
-          in: query
-          schema:
-            title: Max. Loudness
-            description: |
-              For each tunable track attribute, a hard ceiling on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `max_instrumentalness=0.35` would filter out most tracks that are likely to be instrumental.
-            type: number
-        - name: target_loudness
-          required: false
-          in: query
-          schema:
-            title: Target Loudness
-            description: |
-              For each of the tunable track attributes (below) a target value may be provided. Tracks with the attribute values nearest to the target values will be preferred. For example, you might request `target_energy=0.6` and `target_danceability=0.8`. All target values will be weighed equally in ranking results.
-            type: number
-        - name: min_mode
-          required: false
-          in: query
-          schema:
-            title: Min. Mode
-            description: |
-              For each tunable track attribute, a hard floor on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `min_tempo=140` would restrict results to only those tracks with a tempo of greater than 140 beats per minute.
-            type: integer
-            minimum: 0
-            maximum: 1
-        - name: max_mode
-          required: false
-          in: query
-          schema:
-            title: Max. Mode
-            description: |
-              For each tunable track attribute, a hard ceiling on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `max_instrumentalness=0.35` would filter out most tracks that are likely to be instrumental.
-            type: integer
-            minimum: 0
-            maximum: 1
-        - name: target_mode
-          required: false
-          in: query
-          schema:
-            title: Target Mode
-            description: |
-              For each of the tunable track attributes (below) a target value may be provided. Tracks with the attribute values nearest to the target values will be preferred. For example, you might request `target_energy=0.6` and `target_danceability=0.8`. All target values will be weighed equally in ranking results.
-            type: integer
-            minimum: 0
-            maximum: 1
-        - name: min_popularity
-          required: false
-          in: query
-          schema:
-            title: Min. Popularity
-            description: |
-              For each tunable track attribute, a hard floor on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `min_tempo=140` would restrict results to only those tracks with a tempo of greater than 140 beats per minute.
-            type: integer
-            minimum: 0
-            maximum: 100
-        - name: max_popularity
-          required: false
-          in: query
-          schema:
-            title: Max. Popularity
-            description: |
-              For each tunable track attribute, a hard ceiling on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `max_instrumentalness=0.35` would filter out most tracks that are likely to be instrumental.
-            type: integer
-            minimum: 0
-            maximum: 100
-        - name: target_popularity
-          required: false
-          in: query
-          schema:
-            title: Target Popularity
-            description: |
-              For each of the tunable track attributes (below) a target value may be provided. Tracks with the attribute values nearest to the target values will be preferred. For example, you might request `target_energy=0.6` and `target_danceability=0.8`. All target values will be weighed equally in ranking results.
-            type: integer
-            minimum: 0
-            maximum: 100
-        - name: min_speechiness
-          required: false
-          in: query
-          schema:
-            title: Min. Speechiness
-            description: |
-              For each tunable track attribute, a hard floor on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `min_tempo=140` would restrict results to only those tracks with a tempo of greater than 140 beats per minute.
-            type: number
-            minimum: 0
-            maximum: 1
-        - name: max_speechiness
-          required: false
-          in: query
-          schema:
-            title: Max. Speechiness
-            description: |
-              For each tunable track attribute, a hard ceiling on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `max_instrumentalness=0.35` would filter out most tracks that are likely to be instrumental.
-            type: number
-            minimum: 0
-            maximum: 1
-        - name: target_speechiness
-          required: false
-          in: query
-          schema:
-            title: Target Speechiness
-            description: |
-              For each of the tunable track attributes (below) a target value may be provided. Tracks with the attribute values nearest to the target values will be preferred. For example, you might request `target_energy=0.6` and `target_danceability=0.8`. All target values will be weighed equally in ranking results.
-            type: number
-            minimum: 0
-            maximum: 1
-        - name: min_tempo
-          required: false
-          in: query
-          schema:
-            title: Min. Tempo
-            description: |
-              For each tunable track attribute, a hard floor on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `min_tempo=140` would restrict results to only those tracks with a tempo of greater than 140 beats per minute.
-            type: number
-        - name: max_tempo
-          required: false
-          in: query
-          schema:
-            title: Max. Tempo
-            description: |
-              For each tunable track attribute, a hard ceiling on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `max_instrumentalness=0.35` would filter out most tracks that are likely to be instrumental.
-            type: number
-        - name: target_tempo
-          required: false
-          in: query
-          schema:
-            title: Target Tempo
-            description: Target tempo (BPM)
-            type: number
-        - name: min_time_signature
-          required: false
-          in: query
-          schema:
-            title: Min. Time Signature
-            description: |
-              For each tunable track attribute, a hard floor on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `min_tempo=140` would restrict results to only those tracks with a tempo of greater than 140 beats per minute.
-            type: integer
-            maximum: 11
-        - name: max_time_signature
-          required: false
-          in: query
-          schema:
-            title: Max. Time Signature
-            description: |
-              For each tunable track attribute, a hard ceiling on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `max_instrumentalness=0.35` would filter out most tracks that are likely to be instrumental.
-            type: integer
-        - name: target_time_signature
-          required: false
-          in: query
-          schema:
-            title: Target Time Signature
-            description: |
-              For each of the tunable track attributes (below) a target value may be provided. Tracks with the attribute values nearest to the target values will be preferred. For example, you might request `target_energy=0.6` and `target_danceability=0.8`. All target values will be weighed equally in ranking results.
-            type: integer
-        - name: min_valence
-          required: false
-          in: query
-          schema:
-            title: Min. Valence
-            description: |
-              For each tunable track attribute, a hard floor on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `min_tempo=140` would restrict results to only those tracks with a tempo of greater than 140 beats per minute.
-            type: number
-            minimum: 0
-            maximum: 1
-        - name: max_valence
-          required: false
-          in: query
-          schema:
-            title: Max. Valence
-            description: |
-              For each tunable track attribute, a hard ceiling on the selected track attribute’s value can be provided. See tunable track attributes below for the list of available options. For example, `max_instrumentalness=0.35` would filter out most tracks that are likely to be instrumental.
-            type: number
-            minimum: 0
-            maximum: 1
-        - name: target_valence
-          required: false
-          in: query
-          schema:
-            title: Target Valence
-            description: |
-              For each of the tunable track attributes (below) a target value may be provided. Tracks with the attribute values nearest to the target values will be preferred. For example, you might request `target_energy=0.6` and `target_danceability=0.8`. All target values will be weighed equally in ranking results.
-            type: number
-            minimum: 0
-            maximum: 1
-      responses:
-        '200':
-          $ref: '#/components/responses/OneRecommendations'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0: []
-  /recommendations/available-genre-seeds:
-    get:
-      deprecated: true
-      tags:
-        - Genres
-      operationId: get-recommendation-genres
-      summary: |
-        Get Available Genre Seeds
-      description: |
-        Retrieve a list of available genres seed parameter values for [recommendations](/documentation/web-api/reference/get-recommendations).
-      responses:
-        '200':
-          $ref: '#/components/responses/ManyGenres'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0: []
   /me/player:
     get:
       tags:
@@ -3592,6 +1657,8 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/OneCurrentlyPlayingTrack'
+        '204':
+          description: Playback not available or active
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3601,6 +1668,8 @@ paths:
       security:
         - oauth_2_0:
             - user-read-currently-playing
+        - oauth_2_0:
+            - user-read-playback-state
 
   /me/player/play:
     put:
@@ -3956,6 +2025,16 @@ paths:
         Get tracks from the current user's recently played tracks.
         _**Note**: Currently doesn't support podcast episodes._
       parameters:
+        - name: market
+          required: false
+          in: query
+          schema:
+            type: string
+            example: SE
+            description: |
+              Omit `market` to request `available_markets`. Include it to omit those
+              lists. Playability metadata can be returned in either case.
+              The value does not filter the tracks in your listening history.
         - name: limit
           required: false
           in: query
@@ -4023,7 +2102,6 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
       security:
         - oauth_2_0:
-            - user-read-currently-playing
             - user-read-playback-state
     post:
       tags:
@@ -4067,38 +2145,6 @@ paths:
       security:
         - oauth_2_0:
             - user-modify-playback-state
-  /markets:
-    get:
-      deprecated: true
-      tags:
-        - Markets
-      operationId: get-available-markets
-      summary: |
-        Get Available Markets
-      description: |
-        Get the list of markets where Spotify is available.
-      responses:
-        '200':
-          description: A markets object with an array of country codes
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  markets:
-                    type: array
-                    items:
-                      type: string
-                    example: ['CA', 'BR', 'IT']
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      security:
-        - oauth_2_0: []
-
 components:
   securitySchemes:
     oauth_2_0:
@@ -4235,7 +2281,7 @@ components:
                 $ref: '#/components/schemas/ErrorObject'
 
     ManyAlbums:
-      description: A set of albums
+      description: One item per requested ID, in request order. Duplicate IDs have separate slots. An unavailable item is `null` in its original slot.
       content:
         application/json:
           schema:
@@ -4246,10 +2292,12 @@ components:
               albums:
                 type: array
                 items:
-                  $ref: '#/components/schemas/AlbumObject'
+                  oneOf:
+                    - $ref: '#/components/schemas/AlbumObject'
+                    - $ref: '#/components/schemas/UnavailableBatchItem'
 
     ManyAudiobooks:
-      description: A set of audiobooks. If one of the requested audiobooks is unavailable then you'll find a `null` item in the `audiobooks` array where the audiobook object would otherwise be.
+      description: One item per requested ID, in request order. Duplicate IDs have separate slots. An unavailable item is `null` in its original slot.
       content:
         application/json:
           schema:
@@ -4260,10 +2308,12 @@ components:
               audiobooks:
                 type: array
                 items:
-                  $ref: '#/components/schemas/AudiobookObject'
+                  oneOf:
+                    - $ref: '#/components/schemas/AudiobookObject'
+                    - $ref: '#/components/schemas/UnavailableBatchItem'
 
     ManyChapters:
-      description: A set of chapters
+      description: One item per requested ID, in request order. Duplicate IDs have separate slots. An unavailable item is `null` in its original slot.
       content:
         application/json:
           schema:
@@ -4274,7 +2324,9 @@ components:
               chapters:
                 type: array
                 items:
-                  $ref: '#/components/schemas/ChapterObject'
+                  oneOf:
+                    - $ref: '#/components/schemas/ChapterObject'
+                    - $ref: '#/components/schemas/UnavailableBatchItem'
 
     ManyDevices:
       description: A set of devices
@@ -4356,7 +2408,7 @@ components:
             $ref: '#/components/schemas/CursorPagingPlayHistoryObject'
 
     ManyArtists:
-      description: A set of artists
+      description: One item per requested ID, in request order. Duplicate IDs have separate slots. An unavailable item is `null` in its original slot.
       content:
         application/json:
           schema:
@@ -4367,7 +2419,9 @@ components:
               artists:
                 type: array
                 items:
-                  $ref: '#/components/schemas/ArtistObject'
+                  oneOf:
+                    - $ref: '#/components/schemas/ArtistObject'
+                    - $ref: '#/components/schemas/UnavailableBatchItem'
 
     ManyAudioFeatures:
       description: A set of audio features
@@ -4384,7 +2438,7 @@ components:
                   $ref: '#/components/schemas/AudioFeaturesObject'
 
     ManyEpisodes:
-      description: A set of episodes
+      description: One item per requested ID, in request order. Duplicate IDs have separate slots. An unavailable item is `null` in its original slot.
       content:
         application/json:
           schema:
@@ -4395,7 +2449,9 @@ components:
               episodes:
                 type: array
                 items:
-                  $ref: '#/components/schemas/EpisodeObject'
+                  oneOf:
+                    - $ref: '#/components/schemas/EpisodeObject'
+                    - $ref: '#/components/schemas/UnavailableBatchItem'
 
     ManyGenres:
       description: A set of genres
@@ -4513,7 +2569,7 @@ components:
             $ref: '#/components/schemas/ArtistObject'
 
     ManyTracks:
-      description: A set of tracks
+      description: One item per requested ID, in request order. Duplicate IDs have separate slots. An unavailable item is `null` in its original slot.
       content:
         application/json:
           schema:
@@ -4524,10 +2580,12 @@ components:
               tracks:
                 type: array
                 items:
-                  $ref: '#/components/schemas/TrackObject'
+                  oneOf:
+                    - $ref: '#/components/schemas/TrackObject'
+                    - $ref: '#/components/schemas/UnavailableBatchItem'
 
     ManySimplifiedShows:
-      description: A set of shows
+      description: One item per requested ID, in request order. Duplicate IDs have separate slots. An unavailable item is `null` in its original slot.
       content:
         application/json:
           schema:
@@ -4538,7 +2596,9 @@ components:
               shows:
                 type: array
                 items:
-                  $ref: '#/components/schemas/SimplifiedShowObject'
+                  oneOf:
+                    - $ref: '#/components/schemas/SimplifiedShowObject'
+                    - $ref: '#/components/schemas/UnavailableBatchItem'
 
     PagingSimplifiedTrackObject:
       description: Pages of tracks
@@ -4582,12 +2642,12 @@ components:
           schema:
             $ref: '#/components/schemas/PagingSavedShowObject'
 
-    PagingSimplifiedEpisodeObject:
-      description: Pages of episodes
+    PagingShowEpisodes:
+      description: A page of podcast episodes or audiobook chapters
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/PagingSimplifiedEpisodeObject'
+            $ref: '#/components/schemas/PagingShowEpisodes'
 
     PagingSavedEpisodeObject:
       description: Pages of episodes
@@ -4637,6 +2697,80 @@ components:
           schema:
             type: object
             properties:
+              best_match:
+                type: object
+                description: When `best_match=true`, returns at most one item matching the query across all requested item types.
+                properties:
+                  items:
+                    type: array
+                    maxItems: 1
+                    items:
+                      discriminator:
+                        propertyName: type
+                      oneOf:
+                        - x-spotify-docs-type: track
+                          allOf:
+                            - $ref: '#/components/schemas/TrackObject'
+                            - type: object
+                              required: [type]
+                              properties:
+                                type:
+                                  type: string
+                                  enum: [track]
+                        - x-spotify-docs-type: artist
+                          allOf:
+                            - $ref: '#/components/schemas/ArtistObject'
+                            - type: object
+                              required: [type]
+                              properties:
+                                type:
+                                  type: string
+                                  enum: [artist]
+                        - x-spotify-docs-type: album
+                          allOf:
+                            - $ref: '#/components/schemas/AlbumObject'
+                            - type: object
+                              required: [type]
+                              properties:
+                                type:
+                                  type: string
+                                  enum: [album]
+                        - x-spotify-docs-type: playlist
+                          allOf:
+                            - $ref: '#/components/schemas/SimplifiedPlaylistObject'
+                            - type: object
+                              required: [type]
+                              properties:
+                                type:
+                                  type: string
+                                  enum: [playlist]
+                        - x-spotify-docs-type: show
+                          allOf:
+                            - $ref: '#/components/schemas/SimplifiedShowObject'
+                            - type: object
+                              required: [type]
+                              properties:
+                                type:
+                                  type: string
+                                  enum: [show]
+                        - x-spotify-docs-type: episode
+                          allOf:
+                            - $ref: '#/components/schemas/SimplifiedEpisodeObject'
+                            - type: object
+                              required: [type]
+                              properties:
+                                type:
+                                  type: string
+                                  enum: [episode]
+                        - x-spotify-docs-type: audiobook
+                          allOf:
+                            - $ref: '#/components/schemas/SimplifiedAudiobookObject'
+                            - type: object
+                              required: [type]
+                              properties:
+                                type:
+                                  type: string
+                                  enum: [audiobook]
               tracks:
                 $ref: '#/components/schemas/PagingTrackObject'
               artists:
@@ -4698,7 +2832,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/CurrentlyPlayingContextObject'
+            $ref: '#/components/schemas/CurrentlyPlayingItemObject'
 
     PlaylistSnapshotId:
       description: A snapshot ID for the playlist
@@ -4715,6 +2849,11 @@ components:
   # Reusable schemas (data models)
   #-------------------------------
   schemas:
+    UnavailableBatchItem:
+      title: 'null'
+      type: object
+      nullable: true
+      enum: [null]
     LinkedTrackObject:
       type: object
       x-spotify-docs-type: LinkedTrackObject
@@ -4762,9 +2901,16 @@ components:
       properties:
         reason:
           type: string
-          enum: ['market', 'product', 'explicit']
+          enum:
+            [
+              'market',
+              'product',
+              'explicit',
+              'age_verification_required',
+              'payment_required',
+            ]
           description: |
-            The reason for the restriction. Albums may be restricted if the content is not available in a given market, to the user's subscription type, or when the user's account is set to not play explicit content.
+            Albums may be restricted by market, subscription type, or explicit-content settings. `age_verification_required` means age verification is needed; `payment_required` means payment is needed to play the album.
             Additional reasons may be added in the future.
 
     EpisodeRestrictionObject:
@@ -4807,20 +2953,6 @@ components:
             - $ref: '#/components/schemas/ExternalUrlObject'
           description: |
             Known external URLs for this artist.
-        followers:
-          deprecated: true
-          allOf:
-            - $ref: '#/components/schemas/FollowersObject'
-          description: |
-            Information about the followers of the artist.
-        genres:
-          deprecated: true
-          type: array
-          items:
-            type: string
-          example: ['Prog rock', 'Grunge']
-          description: |
-            A list of the genres the artist is associated with. If not yet classified, the array is empty.
         href:
           type: string
           description: |
@@ -4839,11 +2971,6 @@ components:
           type: string
           description: |
             The name of the artist.
-        popularity:
-          deprecated: true
-          type: integer
-          description: |
-            The popularity of the artist. The value will be between 0 and 100, with 100 being the most popular. The artist's popularity is calculated from the popularity of all the artist's tracks.
         type:
           type: string
           enum: ['artist']
@@ -4899,14 +3026,153 @@ components:
           x-spotify-docs-type: Timestamp
           description: The date and time the track was played.
         context:
-          allOf:
+          oneOf:
             - $ref: '#/components/schemas/ContextObject'
-          description: The context the track was played from.
+            - type: object
+              title: 'null'
+              nullable: true
+              enum: [null]
+          description: The context the track was played from, or `null` if unavailable.
+
+    PlaylistCatalogTrackObject:
+      type: object
+      x-spotify-docs-type: TrackObject
+      allOf:
+        - $ref: '#/components/schemas/TrackObject'
+        - type: object
+          properties:
+            is_local:
+              type: boolean
+              enum: [false]
+
+    LocalArtistObject:
+      type: object
+      x-spotify-docs-type: LocalArtistObject
+      properties:
+        external_urls:
+          $ref: '#/components/schemas/ExternalUrlObject'
+        href:
+          type: string
+          nullable: true
+        id:
+          type: string
+          nullable: true
+        name:
+          type: string
+          nullable: true
+        type:
+          type: string
+          enum: [artist]
+        uri:
+          type: string
+          nullable: true
+
+    LocalAlbumObject:
+      type: object
+      x-spotify-docs-type: LocalAlbumObject
+      properties:
+        album_type:
+          type: string
+          nullable: true
+        artists:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocalArtistObject'
+        available_markets:
+          type: array
+          items:
+            type: string
+        external_urls:
+          $ref: '#/components/schemas/ExternalUrlObject'
+        href:
+          type: string
+          nullable: true
+        id:
+          type: string
+          nullable: true
+        name:
+          type: string
+          nullable: true
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImageObject'
+        release_date:
+          type: string
+          nullable: true
+        release_date_precision:
+          type: string
+          nullable: true
+        type:
+          type: string
+          enum: [album]
+        uri:
+          type: string
+          nullable: true
+
+    LocalTrackObject:
+      type: object
+      x-spotify-docs-type: LocalTrackObject
+      description: A local file in a playlist. Catalog identifiers and links are unavailable.
+      required: [is_local, type]
+      properties:
+        album:
+          $ref: '#/components/schemas/LocalAlbumObject'
+        artists:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocalArtistObject'
+        available_markets:
+          type: array
+          items:
+            type: string
+        disc_number:
+          type: integer
+        duration_ms:
+          type: integer
+          nullable: true
+        explicit:
+          type: boolean
+        external_ids:
+          $ref: '#/components/schemas/ExternalIdObject'
+        external_urls:
+          $ref: '#/components/schemas/ExternalUrlObject'
+        href:
+          type: string
+          nullable: true
+        id:
+          type: string
+          nullable: true
+        name:
+          type: string
+          nullable: true
+        is_local:
+          type: boolean
+          enum: [true]
+        track_number:
+          type: integer
+        type:
+          type: string
+          enum: [track]
+        uri:
+          type: string
 
     PlaylistTrackObject:
       type: object
       x-spotify-docs-type: PlaylistTrackObject
       properties:
+        primary_color:
+          type: string
+          nullable: true
+          description: The primary color set for this playlist entry, if any.
+        video_thumbnail:
+          type: object
+          description: Video thumbnail information for this playlist entry.
+          properties:
+            url:
+              type: string
+              nullable: true
+              description: The thumbnail URL, or `null` if none is available.
         added_at:
           type: string
           format: date-time
@@ -4924,12 +3190,15 @@ components:
             Whether this track or episode is a [local file](/documentation/web-api/concepts/playlists/#local-files) or not.
         item:
           oneOf:
-            - $ref: '#/components/schemas/TrackObject'
+            - $ref: '#/components/schemas/PlaylistCatalogTrackObject'
+            - $ref: '#/components/schemas/LocalTrackObject'
             - $ref: '#/components/schemas/EpisodeObject'
-          x-spotify-docs-type: TrackObject | EpisodeObject
-          description: Information about the track or episode.
-          discriminator:
-            propertyName: type
+            - type: object
+              title: 'null'
+              nullable: true
+              enum: [null]
+          x-spotify-docs-type: TrackObject | LocalTrackObject | EpisodeObject | null
+          description: Information about the track or episode, or `null` if unavailable.
         track:
           oneOf:
             - $ref: '#/components/schemas/TrackObject'
@@ -4967,27 +3236,42 @@ components:
     CurrentlyPlayingContextObject:
       type: object
       x-spotify-docs-type: CurrentlyPlayingContextObject
+      allOf:
+        - $ref: '#/components/schemas/CurrentlyPlayingItemObject'
+        - type: object
+          properties:
+            device:
+              allOf:
+                - $ref: '#/components/schemas/DeviceObject'
+              description: |
+                The device that is currently active.
+            repeat_state:
+              type: string
+              description: off, track, context
+            shuffle_state:
+              type: boolean
+              description: If shuffle is on or off.
+            smart_shuffle:
+              type: boolean
+              description: Whether Smart Shuffle is on.
+
+    CurrentlyPlayingItemObject:
+      type: object
+      x-spotify-docs-type: CurrentlyPlayingItemObject
       properties:
-        device:
-          allOf:
-            - $ref: '#/components/schemas/DeviceObject'
-          description: |
-            The device that is currently active.
-        repeat_state:
-          type: string
-          description: off, track, context
-        shuffle_state:
-          type: boolean
-          description: If shuffle is on or off.
         context:
-          allOf:
+          oneOf:
             - $ref: '#/components/schemas/ContextObject'
+            - type: object
+              nullable: true
+              enum: [null]
           description: A Context Object. Can be `null`.
         timestamp:
           type: integer
           description: Unix Millisecond Timestamp when playback state was last changed (play, pause, skip, scrub, new song, etc.).
         progress_ms:
           type: integer
+          nullable: true
           description: Progress into the currently playing track or episode. Can be `null`.
         is_playing:
           type: boolean
@@ -4996,8 +3280,9 @@ components:
           oneOf:
             - $ref: '#/components/schemas/TrackObject'
             - $ref: '#/components/schemas/EpisodeObject'
-          discriminator:
-            propertyName: type
+            - type: object
+              nullable: true
+              enum: [null]
           x-spotify-docs-type: TrackObject | EpisodeObject
           description: The currently playing track or episode. Can be `null`.
         currently_playing_type:
@@ -5005,8 +3290,10 @@ components:
           description: |
             The object type of the currently playing item. Can be one of `track`, `episode`, `ad` or `unknown`.
         actions:
-          allOf:
-            - $ref: '#/components/schemas/DisallowsObject'
+          type: object
+          properties:
+            disallows:
+              $ref: '#/components/schemas/DisallowsObject'
           description: |
             Allows to update the user interface based on which playback actions are available within the current context.
 
@@ -5069,38 +3356,16 @@ components:
       properties:
         account_id:
           type: string
-          description: |
-            A public, immutable, pseudoanonymous identifier for the user's account. Use this field for account linking rather than the `id` field, as it is stable and will not change over the lifetime of the account.
+          description: A public, immutable identifier for the user's account. Use this field rather than `id` for account linking.
           example: 'aB3dE5fG7h'
-        country:
-          deprecated: true
-          type: string
-          description: |
-            The country of the user, as set in the user's account profile. An [ISO 3166-1 alpha-2 country code](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). _This field is only available when the current user has granted access to the [user-read-private](/documentation/web-api/concepts/scopes/#list-of-scopes) scope._
         display_name:
           type: string
           description: |
             The name displayed on the user's profile. `null` if not available.
-        email:
-          deprecated: true
-          type: string
-          description: |
-            The user's email address, as entered by the user when creating their account. _**Important!** This email address is unverified; there is no proof that it actually belongs to the user._ _This field is only available when the current user has granted access to the [user-read-email](/documentation/web-api/concepts/scopes/#list-of-scopes) scope._
-        explicit_content:
-          deprecated: true
-          allOf:
-            - $ref: '#/components/schemas/ExplicitContentSettingsObject'
-          description: |
-            The user's explicit content settings. _This field is only available when the current user has granted access to the [user-read-private](/documentation/web-api/concepts/scopes/#list-of-scopes) scope._
         external_urls:
           allOf:
             - $ref: '#/components/schemas/ExternalUrlObject'
           description: Known external URLs for this user.
-        followers:
-          deprecated: true
-          allOf:
-            - $ref: '#/components/schemas/FollowersObject'
-          description: Information about the followers of the user.
         href:
           type: string
           description: |
@@ -5108,17 +3373,12 @@ components:
         id:
           type: string
           description: |
-            The [Spotify user ID](/documentation/web-api/concepts/spotify-uris-ids) for the user. Do not use this field for account linking — use `account_id` instead, which is immutable.
+            The [Spotify user ID](/documentation/web-api/concepts/spotify-uris-ids) for the user.
         images:
           type: array
           items:
             $ref: '#/components/schemas/ImageObject'
           description: The user's profile image.
-        product:
-          deprecated: true
-          type: string
-          description: |
-            The user's Spotify subscription level: "premium", "free", etc. (The subscription level "open" can be considered the same as "free".) _This field is only available when the current user has granted access to the [user-read-private](/documentation/web-api/concepts/scopes/#list-of-scopes) scope._
         type:
           type: string
           description: |
@@ -5652,11 +3912,6 @@ components:
           type: boolean
           description: |
             Part of the response when [Track Relinking](/documentation/web-api/concepts/track-relinking/) is applied. If `true`, the track is playable in the given market. Otherwise `false`.
-        linked_from:
-          deprecated: true
-          allOf:
-            - $ref: '#/components/schemas/LinkedTrackObject'
-          description: Part of the response when [Track Relinking](/documentation/web-api/concepts/track-relinking/) is applied and is only part of the response if the track linking, in fact, exists. The requested track has been replaced with a different track. The track in the `linked_from` object contains information about the originally requested track.
         restrictions:
           allOf:
             - $ref: '#/components/schemas/TrackRestrictionObject'
@@ -5665,14 +3920,6 @@ components:
         name:
           type: string
           description: The name of the track.
-        preview_url:
-          deprecated: true
-          type: string
-          nullable: true
-          description: |
-            A URL to a 30 second preview (MP3 format) of the track.
-          x-spotify-policy-list:
-            - $ref: '#/components/x-spotify-policy/policies/StandalonePreview'
         track_number:
           type: integer
           description: |
@@ -5962,6 +4209,18 @@ components:
               items:
                 $ref: '#/components/schemas/SavedShowObject'
 
+    PagingShowEpisodes:
+      type: object
+      x-spotify-docs-type: PagingShowEpisodes
+      allOf:
+        - $ref: '#/components/schemas/PagingObject'
+        - type: object
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/ShowEpisodeItem'
+
     PagingSimplifiedEpisodeObject:
       type: object
       x-spotify-docs-type: PagingEpisodeObject
@@ -6142,6 +4401,12 @@ components:
       type: object
       x-spotify-docs-type: PlaylistObject
       properties:
+        followers:
+          $ref: '#/components/schemas/FollowersObject'
+        primary_color:
+          type: string
+          nullable: true
+          description: The playlist's primary color, if set.
         collaborative:
           type: boolean
           description: |
@@ -6192,7 +4457,7 @@ components:
           allOf:
             - $ref: '#/components/schemas/PagingPlaylistTrackObject'
           description: |
-            The items of the playlist. _**Note**: This field is only available for playlists owned by the current user or playlists the user is a collaborator of._
+            The items of the playlist, when accessible. Omitted for Spotify-owned editorial playlists.
         tracks:
           type: object
           allOf:
@@ -6213,6 +4478,10 @@ components:
       type: object
       x-spotify-docs-type: SimplifiedPlaylistObject
       properties:
+        primary_color:
+          type: string
+          nullable: true
+          description: The playlist's primary color, if set.
         collaborative:
           type: boolean
           description: |
@@ -6358,15 +4627,9 @@ components:
           description: |
             The name of the category.
 
-    TrackObject:
+    TrackBase:
       type: object
-      x-spotify-docs-type: TrackObject
       properties:
-        album:
-          allOf:
-            - $ref: '#/components/schemas/SimplifiedAlbumObject'
-          description: |
-            The album on which the track appears. The album object includes a link in `href` to full information about the album.
         artists:
           type: array
           items:
@@ -6393,6 +4656,7 @@ components:
           description: |
             Whether or not the track has explicit lyrics ( `true` = yes it does; `false` = no it does not OR unknown).
         external_ids:
+          deprecated: true
           allOf:
             - $ref: '#/components/schemas/ExternalIdObject'
           description: |
@@ -6414,11 +4678,6 @@ components:
           type: boolean
           description: |
             Part of the response when [Track Relinking](/documentation/web-api/concepts/track-relinking) is applied. If `true`, the track is playable in the given market. Otherwise `false`.
-        linked_from:
-          deprecated: true
-          type: object
-          description: |
-            Part of the response when [Track Relinking](/documentation/web-api/concepts/track-relinking) is applied, and the requested track has been replaced with different track. The track in the `linked_from` object contains information about the originally requested track.
         restrictions:
           allOf:
             - $ref: '#/components/schemas/TrackRestrictionObject'
@@ -6428,19 +4687,6 @@ components:
           type: string
           description: |
             The name of the track.
-        popularity:
-          deprecated: true
-          type: integer
-          description: |
-            The popularity of the track. The value will be between 0 and 100, with 100 being the most popular.<br/>The popularity of a track is a value between 0 and 100, with 100 being the most popular. The popularity is calculated by algorithm and is based, in the most part, on the total number of plays the track has had and how recent those plays are.<br/>Generally speaking, songs that are being played a lot now will have a higher popularity than songs that were played a lot in the past. Duplicate tracks (e.g. the same track from a single and an album) are rated independently. Artist and album popularity is derived mathematically from track popularity. _**Note**: the popularity value may lag actual popularity by a few days: the value is not updated in real time._
-        preview_url:
-          deprecated: true
-          type: string
-          nullable: true
-          description: |
-            A link to a 30 second preview (MP3 format) of the track. Can be `null`
-          x-spotify-policy-list:
-            - $ref: '#/components/x-spotify-policy/policies/StandalonePreview'
         track_number:
           type: integer
           description: |
@@ -6458,6 +4704,18 @@ components:
           type: boolean
           description: |
             Whether or not the track is from a local file.
+
+    TrackObject:
+      x-spotify-docs-type: TrackObject
+      allOf:
+        - type: object
+          properties:
+            album:
+              allOf:
+                - $ref: '#/components/schemas/SimplifiedAlbumObject'
+              description: |
+                The album on which the track appears. The album object includes a link in `href` to full information about the album.
+        - $ref: '#/components/schemas/TrackBase'
 
     EpisodeObject:
       x-spotify-docs-type: EpisodeObject
@@ -6483,8 +4741,33 @@ components:
 
     EpisodeBase:
       type: object
+      allOf:
+        - $ref: '#/components/schemas/EpisodeFields'
+        - type: object
+          required: [type]
+          properties:
+            type:
+              type: string
+              enum: ['episode']
+              description: |
+                The object type.
+
+    ShowEpisodeItem:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/EpisodeFields'
+        - type: object
+          required: [type]
+          properties:
+            type:
+              type: string
+              enum: ['episode', 'chapter']
+              description: |
+                The object type.
+
+    EpisodeFields:
+      type: object
       required:
-        - audio_preview_url
         - description
         - html_description
         - duration_ms
@@ -6499,18 +4782,8 @@ components:
         - name
         - release_date
         - release_date_precision
-        - type
         - uri
       properties:
-        audio_preview_url:
-          deprecated: true
-          type: string
-          nullable: true
-          example: https://p.scdn.co/mp3-preview/2f37da1d4221f40b9d1a98cd191f4d6f1646ad17
-          description: |
-            A URL to a 30 second preview (MP3 format) of the episode. `null` if not available.
-          x-spotify-policy-list:
-            - $ref: '#/components/x-spotify-policy/policies/StandalonePreview'
         description:
           type: string
           example: |
@@ -6561,12 +4834,6 @@ components:
           type: boolean
           description: |
             True if the episode is playable in the given market. Otherwise false.
-        language:
-          type: string
-          deprecated: true
-          example: en
-          description: |
-            The language used in the episode, identified by a [ISO 639](https://en.wikipedia.org/wiki/ISO_639) code. This field is deprecated and might be removed in the future. Please use the `languages` field instead.
         languages:
           type: array
           items:
@@ -6596,11 +4863,6 @@ components:
             - $ref: '#/components/schemas/ResumePointObject'
           description: |
             The user's most recent position in the episode. Set if the supplied access token is a user token and has the scope 'user-read-playback-position'.
-        type:
-          type: string
-          enum: ['episode']
-          description: |
-            The object type.
         uri:
           type: string
           example: spotify:episode:0zLhl3WsOCQHbe1BPTiHgr
@@ -6626,9 +4888,9 @@ components:
             The user's most recent position in the episode in milliseconds.
 
     ShowBase:
+      x-spotify-docs-type: SimplifiedShowObject
       type: object
       required:
-        - available_markets
         - copyrights
         - description
         - explicit
@@ -6653,6 +4915,7 @@ components:
             type: string
           description: |
             A list of the countries in which the show can be played, identified by their [ISO 3166-1 alpha-2](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) code.
+            This field may be omitted when the request includes a `market` filter.
         copyrights:
           type: array
           items:
@@ -6749,10 +5012,10 @@ components:
         - type: object
 
     AudiobookBase:
+      x-spotify-docs-type: SimplifiedAudiobookObject
       type: object
       required:
         - authors
-        - available_markets
         - copyrights
         - description
         - explicit
@@ -6783,6 +5046,7 @@ components:
             type: string
           description: |
             A list of the countries in which the audiobook can be played, identified by their [ISO 3166-1 alpha-2](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) code.
+            This field may be omitted when the request includes a `market` filter.
         copyrights:
           type: array
           items:
@@ -6890,7 +5154,6 @@ components:
       required:
         - album_type
         - total_tracks
-        - available_markets
         - external_urls
         - href
         - id
@@ -6919,6 +5182,7 @@ components:
           example: ['CA', 'BR', 'IT']
           description: |
             The markets in which the album is available: [ISO 3166-1 alpha-2 country codes](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). _**NOTE**: an album is considered available in a market when at least 1 of its tracks is available in that market._
+            This field may be omitted when the request includes a `market` filter.
         external_urls:
           allOf:
             - $ref: '#/components/schemas/ExternalUrlObject'
@@ -7026,7 +5290,6 @@ components:
     ChapterBase:
       type: object
       required:
-        - audio_preview_url
         - chapter_number
         - description
         - html_description
@@ -7044,15 +5307,6 @@ components:
         - type
         - uri
       properties:
-        audio_preview_url:
-          deprecated: true
-          type: string
-          nullable: true
-          example: https://p.scdn.co/mp3-preview/2f37da1d4221f40b9d1a98cd191f4d6f1646ad17
-          description: |
-            A URL to a 30 second preview (MP3 format) of the chapter. `null` if not available.
-          x-spotify-policy-list:
-            - $ref: '#/components/x-spotify-policy/policies/StandalonePreview'
         available_markets:
           deprecated: true
           type: array
@@ -7142,7 +5396,7 @@ components:
             The user's most recent position in the chapter. Set if the supplied access token is a user token and has the scope 'user-read-playback-position'.
         type:
           type: string
-          enum: ['episode']
+          enum: ['chapter']
           description: |
             The object type.
         uri:
@@ -7163,9 +5417,7 @@ components:
         - tracks
         - copyrights
         - external_ids
-        - genres
         - label
-        - popularity
       allOf:
         - $ref: '#/components/schemas/AlbumBase'
         - type: object
@@ -7188,29 +5440,16 @@ components:
               description: |
                 The copyright statements of the album.
             external_ids:
+              deprecated: true
               allOf:
                 - $ref: '#/components/schemas/ExternalIdObject'
               description: |
                 Known external IDs for the album.
-            genres:
-              type: array
-              items:
-                type: string
-              deprecated: true
-              example: []
-              description: |
-                **Deprecated** The array is always empty.
             label:
               deprecated: true
               type: string
               description: |
                 The label associated with the album.
-            popularity:
-              deprecated: true
-              type: integer
-              description: |
-                The popularity of the album. The value will be between 0 and 100, with 100 being the most popular.
-
     ContextObject:
       type: object
       x-spotify-docs-type: ContextObject
@@ -7390,6 +5629,19 @@ components:
         type: integer
         minimum: 0
         maximum: 50
+    QueryPlaylistItemsLimit:
+      name: limit
+      required: false
+      in: query
+      schema:
+        title: Limit
+        description: |
+          The maximum number of items to return. Default: 100. Minimum: 1. Maximum: 100.
+        default: 100
+        example: 10
+        type: integer
+        minimum: 1
+        maximum: 100
     QueryOffset:
       name: offset
       required: false
