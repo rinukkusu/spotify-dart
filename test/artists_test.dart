@@ -21,6 +21,16 @@ Future main() async {
       expect(artist.images![0].width, 640);
     });
 
+    test('albums', () async {
+      final calls = <String>[];
+      spotify.interceptor = (method, url, headers, [body]) => calls.add('$method $url');
+      final albums = await spotify.artists.albums('0TnOYISbd1XYRBk9myaseg', includeGroups: ['album', 'single']).all();
+      expect(albums.map((album) => album.id), ['album-1', 'album-2']);
+      final url = Uri.parse(calls.single.split(' ').last);
+      expect(url.path, '/v1/artists/0TnOYISbd1XYRBk9myaseg/albums');
+      expect(url.queryParameters['include_groups'], 'album,single');
+    });
+
     test('getError', () async {
       spotify.mockHttpErrors = [MockHttpError(statusCode: 401, message: 'Bad Request')].iterator;
       late SpotifyException ex;

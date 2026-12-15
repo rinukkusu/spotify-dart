@@ -9,14 +9,14 @@ The [Spotify API sync workflow](../.github/workflows/spotify-api-sync.yml) runs 
 The report is built by [`api_report.dart`](api_report.dart) and focuses on what matters for the library:
 
 - **Models** - fields our models parse that were removed from the spec, and new fields we don't parse yet. This compares the spec schemas directly (mapping in `modelSchemas`), since oasdiff reports every restructured schema as hundreds of removed properties.
-- **Endpoints the library uses** - changed parameters, scopes, status codes etc. "Used" means the test suite calls it: with `SPOTIFY_API_CALLS` set to a directory, the `MockClient` in `test/spotify_mock.dart` records every request there.
-- **Endpoints the library doesn't use** - collapsed, mostly interesting for new or removed endpoints.
+- **Endpoints the test suite calls** - changed parameters, scopes, status codes etc. With `SPOTIFY_API_CALLS` set to a directory, the `MockClient` in `test/spotify_mock.dart` records every request there.
+- **Endpoints without a test** - collapsed, mostly interesting for new or removed endpoints. New endpoints in the library need a test to move up from here.
 
 The raw oasdiff changelog is attached to the workflow run as an artifact.
 
 ## Coverage
 
-[`COVERAGE.md`](COVERAGE.md) lists every endpoint of the spec and whether the library uses it, plus the field coverage of each model. The sync workflow regenerates it, to do that locally:
+[`COVERAGE.md`](COVERAGE.md) lists every endpoint of the spec and whether the test suite calls it, plus the field coverage of each model. The sync workflow regenerates it, to do that locally:
 
 ```sh
 mkdir -p /tmp/calls

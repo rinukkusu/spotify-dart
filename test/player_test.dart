@@ -50,5 +50,73 @@ Future main() async {
       };
       await spotify.player.startWithTracks(['track1'], positionMs: 10);
     });
+
+    group('commands', () {
+      late List<String> calls;
+
+      setUp(() {
+        calls = [];
+        spotify.interceptor = (method, url, headers, [body]) {
+          calls.add('$method ${url.replaceFirst('https://api.spotify.com/v1/me/player', '')}');
+        };
+      });
+
+      test('pause', () async {
+        await spotify.player.pause(deviceId: 'device-1', retrievePlaybackState: false);
+        expect(calls, ['PUT /pause?device_id=device-1']);
+      });
+
+      test('next', () async {
+        await spotify.player.next(deviceId: 'device-1', retrievePlaybackState: false);
+        expect(calls, ['POST /next?device_id=device-1']);
+      });
+
+      test('previous', () async {
+        await spotify.player.previous(deviceId: 'device-1', retrievePlaybackState: false);
+        expect(calls, ['POST /previous?device_id=device-1']);
+      });
+
+      test('seek', () async {
+        await spotify.player.seek(1000, deviceId: 'device-1', retrievePlaybackState: false);
+        expect(calls, ['PUT /seek?position_ms=1000&device_id=device-1']);
+      });
+
+      test('repeat', () async {
+        await spotify.player.repeat(RepeatState.track, deviceId: 'device-1', retrievePlaybackState: false);
+        expect(calls, ['PUT /repeat?state=track&device_id=device-1']);
+      });
+
+      test('volume', () async {
+        await spotify.player.volume(50, deviceId: 'device-1', retrievePlaybackState: false);
+        expect(calls, ['PUT /volume?volume_percent=50&device_id=device-1']);
+      });
+
+      test('shuffle', () async {
+        await spotify.player.shuffle(true, retrievePlaybackState: false);
+        expect(calls, ['PUT /shuffle?state=true']);
+      });
+
+      test('addToQueue', () async {
+        await spotify.player.addToQueue('spotify:track:track-1');
+        expect(calls, ['POST /queue?uri=spotify:track:track-1']);
+      });
+
+      test('transfer', () async {
+        String? transferBody;
+        spotify.interceptor = (method, url, headers, [body]) {
+          calls.add('$method $url');
+          transferBody = body;
+        };
+        await spotify.player.transfer('device-1', false, false);
+        expect(calls, ['PUT https://api.spotify.com/v1/me/player']);
+        expect(transferBody, '{"device_ids":["device-1"],"play":false}');
+      });
+
+      test('retrieves the playback state afterwards by default', () async {
+        final state = await spotify.player.pause();
+        expect(state?.isPlaying, true);
+        expect(calls.map((call) => call.split('?').first), ['PUT /pause', 'GET ']);
+      });
+    });
   });
 }
