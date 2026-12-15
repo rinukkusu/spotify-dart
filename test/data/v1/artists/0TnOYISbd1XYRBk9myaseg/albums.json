@@ -1,0 +1,62 @@
+{
+  "href": "https://api.spotify.com/v1/artists/0TnOYISbd1XYRBk9myaseg/albums?offset=0&limit=20",
+  "items": [
+    {
+      "album_type": "album",
+      "artists": [
+        {
+          "external_urls": {
+            "spotify": "https://open.spotify.com/artist/artist-1"
+          },
+          "href": "https://api.spotify.com/v1/artists/artist-1",
+          "id": "artist-1",
+          "name": "Artist 1",
+          "type": "artist",
+          "uri": "spotify:artist:artist-1"
+        }
+      ],
+      "external_urls": {
+        "spotify": "https://open.spotify.com/album/album-1"
+      },
+      "href": "https://api.spotify.com/v1/albums/album-1",
+      "id": "album-1",
+      "images": [],
+      "name": "Album 1",
+      "release_date": "2020-01-01",
+      "release_date_precision": "day",
+      "type": "album",
+      "uri": "spotify:album:album-1"
+    },
+    {
+      "album_type": "album",
+      "artists": [
+        {
+          "external_urls": {
+            "spotify": "https://open.spotify.com/artist/artist-1"
+          },
+          "href": "https://api.spotify.com/v1/artists/artist-1",
+          "id": "artist-1",
+          "name": "Artist 1",
+          "type": "artist",
+          "uri": "spotify:artist:artist-1"
+        }
+      ],
+      "external_urls": {
+        "spotify": "https://open.spotify.com/album/album-2"
+      },
+      "href": "https://api.spotify.com/v1/albums/album-2",
+      "id": "album-2",
+      "images": [],
+      "name": "Album 2",
+      "release_date": "2020-01-01",
+      "release_date_precision": "day",
+      "type": "album",
+      "uri": "spotify:album:album-2"
+    }
+  ],
+  "limit": 20,
+  "next": null,
+  "offset": 0,
+  "previous": null,
+  "total": 2
+}

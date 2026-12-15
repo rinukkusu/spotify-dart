@@ -1,0 +1,52 @@
+{
+  "album": {
+    "album_type": "album",
+    "artists": [
+      {
+        "external_urls": {
+          "spotify": "https://open.spotify.com/artist/artist-1"
+        },
+        "href": "https://api.spotify.com/v1/artists/artist-1",
+        "id": "artist-1",
+        "name": "Artist 1",
+        "type": "artist",
+        "uri": "spotify:artist:artist-1"
+      }
+    ],
+    "external_urls": {
+      "spotify": "https://open.spotify.com/album/album-1"
+    },
+    "href": "https://api.spotify.com/v1/albums/album-1",
+    "id": "album-1",
+    "images": [],
+    "name": "Album 1",
+    "release_date": "2020-01-01",
+    "release_date_precision": "day",
+    "type": "album",
+    "uri": "spotify:album:album-1"
+  },
+  "artists": [
+    {
+      "external_urls": {
+        "spotify": "https://open.spotify.com/artist/artist-1"
+      },
+      "href": "https://api.spotify.com/v1/artists/artist-1",
+      "id": "artist-1",
+      "name": "Artist 1",
+      "type": "artist",
+      "uri": "spotify:artist:artist-1"
+    }
+  ],
+  "disc_number": 1,
+  "duration_ms": 200000,
+  "explicit": false,
+  "external_urls": {
+    "spotify": "https://open.spotify.com/track/track-1"
+  },
+  "href": "https://api.spotify.com/v1/tracks/track-1",
+  "id": "track-1",
+  "name": "Track 1",
+  "track_number": 3,
+  "type": "track",
+  "uri": "spotify:track:track-1"
+}

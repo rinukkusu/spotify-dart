@@ -1,0 +1,15 @@
+{
+  "collaborative": false,
+  "description": "A playlist",
+  "external_urls": {
+    "spotify": "https://open.spotify.com/playlist/1XIAxOGAEK2h4ravpNTmYF"
+  },
+  "href": "https://api.spotify.com/v1/playlists/1XIAxOGAEK2h4ravpNTmYF",
+  "id": "1XIAxOGAEK2h4ravpNTmYF",
+  "images": [],
+  "name": "Playlist 1",
+  "public": true,
+  "snapshot_id": "snapshot-1",
+  "type": "playlist",
+  "uri": "spotify:playlist:1XIAxOGAEK2h4ravpNTmYF"
+}
