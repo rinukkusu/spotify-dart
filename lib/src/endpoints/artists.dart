@@ -36,7 +36,7 @@ class Artists extends EndpointPaging {
     final includeGroups0 = includeGroups?.join(',');
     final query = _buildQuery({
       'include_groups': includeGroups0,
-      'country': country?.name,
+      'market': country?.name,
     });
     return _getPages(
       '$_path/$artistId/albums?$query',

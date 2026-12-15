@@ -24,11 +24,14 @@ Future main() async {
     test('albums', () async {
       final calls = <String>[];
       spotify.interceptor = (method, url, headers, [body]) => calls.add('$method $url');
-      final albums = await spotify.artists.albums('0TnOYISbd1XYRBk9myaseg', includeGroups: ['album', 'single']).all();
+      final albums = await spotify.artists
+          .albums('0TnOYISbd1XYRBk9myaseg', country: Market.AT, includeGroups: ['album', 'single']).all();
       expect(albums.map((album) => album.id), ['album-1', 'album-2']);
       final url = Uri.parse(calls.single.split(' ').last);
       expect(url.path, '/v1/artists/0TnOYISbd1XYRBk9myaseg/albums');
       expect(url.queryParameters['include_groups'], 'album,single');
+      expect(url.queryParameters['market'], 'AT');
+      expect(url.queryParameters, isNot(contains('country')));
     });
 
     test('getError', () async {
