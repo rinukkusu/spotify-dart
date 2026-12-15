@@ -26,7 +26,7 @@ class PlayerEndpoint extends _MeEndpointBase {
   }) async {
     await _api._put('$_path/shuffle?${_buildQuery({
           'state': state,
-          'deviceId': deviceId,
+          'device_id': deviceId,
         })}');
 
     return retrievePlaybackState ? playbackState() : null;

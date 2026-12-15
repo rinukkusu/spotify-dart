@@ -92,8 +92,8 @@ Future main() async {
       });
 
       test('shuffle', () async {
-        await spotify.player.shuffle(true, retrievePlaybackState: false);
-        expect(calls, ['PUT /shuffle?state=true']);
+        await spotify.player.shuffle(true, deviceId: 'device-1', retrievePlaybackState: false);
+        expect(calls, ['PUT /shuffle?state=true&device_id=device-1']);
       });
 
       test('addToQueue', () async {
