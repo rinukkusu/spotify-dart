@@ -245,26 +245,80 @@ class Spec {
   bool hasSchema(String name) => _schemas.containsKey(name);
 
   /// All properties an object of the schema [name] can have, following `$ref`, `allOf`, `oneOf` and `anyOf`.
-  Set<String> properties(String name) => _collect(_schemas[name], {name});
+  Set<String> properties(String name) => _propertyNodes(name).keys.toSet();
 
-  Set<String> _collect(Object? node, Set<String> seen) {
-    if (node is! Map) return {};
-    final result = <String>{};
+  /// What the spec says about the values of every property of the schema [name].
+  Map<String, FieldTraits> traits(String name) {
+    return _propertyNodes(name).map((property, nodes) {
+      final traits = FieldTraits();
+      for (final node in nodes) {
+        _visit(node, {}, traits.add);
+      }
+      return MapEntry(property, traits);
+    });
+  }
+
+  /// The definitions of every property, there can be several with `allOf`, `oneOf` and `anyOf`.
+  Map<String, List<Object?>> _propertyNodes(String name) {
+    final nodes = <String, List<Object?>>{};
+    _visit(_schemas[name], {name}, (schema) {
+      final properties = schema['properties'];
+      if (properties is! Map) return;
+      for (final key in properties.keys) {
+        nodes.putIfAbsent(key.toString(), () => []).add(properties[key]);
+      }
+    });
+    return nodes;
+  }
+
+  /// Calls [visitor] for [node] and every schema it's composed of.
+  void _visit(Object? node, Set<String> seen, void Function(Map<dynamic, dynamic> schema) visitor) {
+    if (node is! Map) return;
+    visitor(node);
     final ref = node[r'$ref'];
     if (ref is String && ref.startsWith('#/components/schemas/')) {
       final target = ref.split('/').last;
-      if (seen.add(target)) result.addAll(_collect(_schemas[target], seen));
+      if (seen.add(target)) _visit(_schemas[target], seen, visitor);
     }
     for (final combinator in ['allOf', 'oneOf', 'anyOf']) {
       final list = node[combinator];
       if (list is! List) continue;
       for (final item in list) {
-        result.addAll(_collect(item, seen));
+        _visit(item, seen, visitor);
       }
     }
-    final properties = node['properties'];
-    if (properties is Map) result.addAll(properties.keys.map((key) => key.toString()));
-    return result;
+  }
+}
+
+/// What the spec says about the values of a property.
+class FieldTraits {
+  final types = <String>{};
+  final values = <String>{};
+  bool nullable = false;
+  bool deprecated = false;
+
+  void add(Map<dynamic, dynamic> schema) {
+    final type = schema['type'];
+    if (type is String) types.add(type);
+    final values = schema['enum'];
+    if (values is List) this.values.addAll(values.nonNulls.map((value) => value.toString()));
+    if (schema['nullable'] == true) nullable = true;
+    if (schema['deprecated'] == true) deprecated = true;
+  }
+
+  /// Describes what changed compared to [before], empty if nothing did.
+  List<String> changesSince(FieldTraits before) {
+    String list(Iterable<String> items) => (items.toList()..sort()).map((item) => '`$item`').join(', ');
+    final addedValues = values.difference(before.values);
+    final removedValues = before.values.difference(values);
+    final typeChanged = types.length != before.types.length || !types.containsAll(before.types);
+    return [
+      if (typeChanged) 'type changed from ${list(before.types)} to ${list(types)}',
+      if (addedValues.isNotEmpty) 'new value ${list(addedValues)}',
+      if (removedValues.isNotEmpty) 'removed value ${list(removedValues)}',
+      if (nullable != before.nullable) nullable ? 'can be `null` now' : 'can\'t be `null` anymore',
+      if (deprecated != before.deprecated) deprecated ? 'deprecated' : 'not deprecated anymore',
+    ];
   }
 }
 
@@ -418,6 +472,8 @@ String renderReport(
 
   // Fields the models parse that the spec dropped, and new fields we don't parse yet.
   final modelRows = <String>[];
+  // Fields the models parse that are still there, but have different values now.
+  final fieldRows = <String>[];
   var removedCount = 0;
   for (final model in modelSchemas.keys) {
     final schema = modelSchemas[model]!;
@@ -426,8 +482,19 @@ String renderReport(
       if (base.hasSchema(schema)) modelRows.add('| :x: `$model` | `$schema` was removed | |');
       continue;
     }
-    final before = base.properties(schema);
-    final after = revision.properties(schema);
+    final traitsBefore = base.traits(schema);
+    final traitsAfter = revision.traits(schema);
+    for (final key in fields.keys.toList()..sort()) {
+      final traits = traitsAfter[key];
+      final previous = traitsBefore[key];
+      if (traits == null || previous == null) continue;
+      final fieldChanges = traits.changesSince(previous);
+      if (fieldChanges.isEmpty) continue;
+      fieldRows.add('| `$model` | ${_fieldList([key], fields)} | ${fieldChanges.join(', ')} |');
+    }
+
+    final before = traitsBefore.keys.toSet();
+    final after = traitsAfter.keys.toSet();
     final removed = fields.keys.where((key) => before.contains(key) && !after.contains(key)).toList();
     final added = after.where((property) => !before.contains(property) && !fields.containsKey(property)).toList();
     if (removed.isEmpty && added.isEmpty) continue;
@@ -455,6 +522,7 @@ String renderReport(
 
   out
     ..writeln('- **$removedCount fields** the models parse were removed from the spec')
+    ..writeln('- **${fieldRows.length} fields** the models parse have changed')
     ..writeln('- **${used.length} endpoints** the test suite calls have changed')
     ..writeln('- ${unused.length} endpoints without a test have changed')
     ..writeln()
@@ -478,6 +546,16 @@ String renderReport(
       ..writeln('| Model | Parsed fields removed from the spec | New fields we don\'t parse |')
       ..writeln('|---|---|---|');
     modelRows.forEach(out.writeln);
+    out.writeln();
+  }
+
+  if (fieldRows.isNotEmpty) {
+    out
+      ..writeln('### Changed fields')
+      ..writeln()
+      ..writeln('| Model | Field | Change |')
+      ..writeln('|---|---|---|');
+    fieldRows.forEach(out.writeln);
     out.writeln();
   }
 
@@ -524,8 +602,8 @@ String renderReport(
 
   if (schemaChangeCount > 0) {
     out
-      ..writeln('_$schemaChangeCount changes to response properties are left out above - '
-          'the model table covers the ones that matter for the library._')
+      ..writeln('_$schemaChangeCount changes to response properties are left out above, most of them are just '
+          'restructured schemas. The tables cover the fields of the models in `modelSchemas`._')
       ..writeln();
   }
 

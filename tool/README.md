@@ -9,6 +9,7 @@ The [Spotify API sync workflow](../.github/workflows/spotify-api-sync.yml) runs 
 The report is built by [`api_report.dart`](api_report.dart) and focuses on what matters for the library:
 
 - **Models** - fields our models parse that were removed from the spec, and new fields we don't parse yet. This compares the spec schemas directly (mapping in `modelSchemas`), since oasdiff reports every restructured schema as hundreds of removed properties.
+- **Changed fields** - fields our models parse that are still there, but have a different type, different enum values, or are nullable or deprecated now.
 - **Endpoints the test suite calls** - changed parameters, scopes, status codes etc. With `SPOTIFY_API_CALLS` set to a directory, the `MockClient` in `test/spotify_mock.dart` records every request there.
 - **Endpoints without a test** - collapsed, mostly interesting for new or removed endpoints. New endpoints in the library need a test to move up from here.
 
