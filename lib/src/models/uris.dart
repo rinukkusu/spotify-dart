@@ -56,7 +56,8 @@ abstract class SpotifyUri {
     };
   }
 
-  Map<String, dynamic> toJson() => {'uri': toString()};
+  /// Encodes this URI as the string used in Spotify JSON responses.
+  String toJson() => toString();
 
   @override
   String toString() => 'spotify:${_type.name}:$id';

@@ -1,19 +1,12 @@
-import 'dart:async';
+import 'dart:convert';
 
-import 'spotify_mock.dart';
 import 'package:test/test.dart';
 import 'package:spotify/spotify.dart';
 
-Future main() async {
-  final spotify = SpotifyApiMock.create();
-
-  tearDown(() {
-    spotify.interceptor = null;
-  });
-
+void main() {
   group('Uri', () {
-    test('parses every supported type and preserves its string value', () {
-      final uris = <SpotifyUri>[
+    test('validates, parses, and encodes every supported URI type', () {
+      final uris = [
         ArtistUri('artist'),
         TrackUri('track'),
         AudiobookUri('book'),
@@ -24,16 +17,18 @@ Future main() async {
         AlbumUri('album'),
       ];
       for (final uri in uris) {
+        expect(isValidUri(uri), isTrue);
         final parsed = SpotifyUri.parse(uri.toString());
         expect(parsed, uri);
         expect(parsed.runtimeType, uri.runtimeType);
-        expect(parsed.toString(), uri.toString());
+        expect(jsonDecode(jsonEncode(uri)), uri.toString());
       }
     });
 
     test('rejects malformed and unsupported strings without truncating them', () {
       for (final value in [
         '',
+        'bad',
         'https:track:id',
         'spotify:track',
         'spotify:track:',
@@ -48,36 +43,37 @@ Future main() async {
       }
     });
 
-    test('URI parsing tolerates invalid JSON values', () {
-      for (final value in <Object?>[null, '', 'bad', 'spotify:unknown:id', 12, true, {}, []]) {
+    test('tryParse returns null for non-string JSON values', () {
+      for (final value in [null, 12, true, {}, []]) {
         expect(SpotifyUri.tryParse(value), isNull);
       }
-      expect(SpotifyUri.tryParse('spotify:track:id'), TrackUri('id'));
     });
 
     test('model decoding retains other fields when the URI is invalid', () {
-      for (final value in <Object?>['bad', 'spotify:unknown:id', 42, {}]) {
+      for (final value in ['bad', 'spotify:unknown:id', 42, {}]) {
         final track = Track.fromJson({'uri': value, 'name': 'Still available'});
         expect(track.uri, isNull);
         expect(track.name, 'Still available');
-        expect(track.toJson(), isNot(contains('uri')));
+        expect(track.toJson(), containsPair('uri', null));
       }
-      final track = Track.fromJson({'uri': 'spotify:track:id'});
-      expect(track.uri, TrackUri('id'));
-      expect(track.toJson(), isNot(contains('uri')));
     });
 
-    test('validate_correct', () {
-      final uris = [
-        AudiobookUri('1'),
-        ShowUri('id'),
-        TrackUri('id'),
-        EpisodeUri('id'),
-        AlbumUri('id'),
-        UserUri('id'),
-      ];
-      for (final uri in uris) {
-        expect(isValidUri(uri), true);
+    test('model encoding preserves a valid URI as a string through a JSON round trip', () {
+      const value = 'spotify:track:id';
+      final track = Track.fromJson({'uri': value});
+      expect(track.uri, TrackUri('id'));
+      expect(track.toJson(), containsPair('uri', value));
+      final restored = Track.fromJson(jsonDecode(jsonEncode(track)) as Map<String, dynamic>);
+      expect(restored.uri, TrackUri('id'));
+    });
+
+    test('model decoding accepts missing or null URIs', () {
+      for (final track in [
+        Track.fromJson({}),
+        Track.fromJson({'uri': null}),
+      ]) {
+        expect(track.uri, isNull);
+        expect(track.toJson(), containsPair('uri', null));
       }
     });
   });

@@ -46,7 +46,8 @@ void main() {
       for (final key in ['description', 'html_description', 'languages', 'resume_point']) {
         expect(output[key], input[key]);
       }
-      expect(output, isNot(contains('uri')));
+      expect(output['uri'], input['uri']);
+      expect(entry.value(output).uri, content.uri);
       expect(output, isNot(contains('duration')));
       expect(output['resume_point'], isNot(contains('resumePosition')));
       expect(entry.value(output).resumePoint?.resumePositionMs, 750);
