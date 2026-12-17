@@ -26,7 +26,7 @@ class User extends UserPublic {
 
 /// Json representation of a publicly displayed user
 @JsonSerializable()
-class UserPublic extends SpotifyContent {
+class UserPublic extends SpotifyResource {
   UserPublic();
 
   factory UserPublic.fromJson(Map<String, dynamic> json) => _$UserPublicFromJson(json);

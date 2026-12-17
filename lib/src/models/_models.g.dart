@@ -36,7 +36,8 @@ Album _$AlbumFromJson(Map<String, dynamic> json) => Album()
   ..href = json['href'] as String?
   ..id = json['id'] as String?
   ..uri = SpotifyUri.tryParse(json['uri'])
-  ..type = $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'])
+  ..type =
+      $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'], unknownValue: JsonKey.nullForUndefinedEnumValue)
   ..externalUrls =
       json['external_urls'] == null ? null : ExternalUrls.fromJson(json['external_urls'] as Map<String, dynamic>)
   ..restrictions =
@@ -58,6 +59,7 @@ Album _$AlbumFromJson(Map<String, dynamic> json) => Album()
 Map<String, dynamic> _$AlbumToJson(Album instance) => <String, dynamic>{
       'href': instance.href,
       'id': instance.id,
+      'uri': instance.uri?.toJson(),
       'type': _$SpotifyContentTypeEnumMap[instance.type],
       'external_urls': instance.externalUrls?.toJson(),
       'restrictions': instance.restrictions?.toJson(),
@@ -79,6 +81,7 @@ const _$SpotifyContentTypeEnumMap = {
   SpotifyContentType.album: 'album',
   SpotifyContentType.track: 'track',
   SpotifyContentType.playlist: 'playlist',
+  SpotifyContentType.chapter: 'chapter',
   SpotifyContentType.episode: 'episode',
   SpotifyContentType.show: 'show',
   SpotifyContentType.audiobook: 'audiobook',
@@ -101,7 +104,8 @@ AlbumSimple _$AlbumSimpleFromJson(Map<String, dynamic> json) => AlbumSimple()
   ..href = json['href'] as String?
   ..id = json['id'] as String?
   ..uri = SpotifyUri.tryParse(json['uri'])
-  ..type = $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'])
+  ..type =
+      $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'], unknownValue: JsonKey.nullForUndefinedEnumValue)
   ..externalUrls =
       json['external_urls'] == null ? null : ExternalUrls.fromJson(json['external_urls'] as Map<String, dynamic>)
   ..restrictions =
@@ -118,6 +122,7 @@ AlbumSimple _$AlbumSimpleFromJson(Map<String, dynamic> json) => AlbumSimple()
 Map<String, dynamic> _$AlbumSimpleToJson(AlbumSimple instance) => <String, dynamic>{
       'href': instance.href,
       'id': instance.id,
+      'uri': instance.uri?.toJson(),
       'type': _$SpotifyContentTypeEnumMap[instance.type],
       'external_urls': instance.externalUrls?.toJson(),
       'restrictions': instance.restrictions?.toJson(),
@@ -135,7 +140,8 @@ Artist _$ArtistFromJson(Map<String, dynamic> json) => Artist()
   ..href = json['href'] as String?
   ..id = json['id'] as String?
   ..uri = SpotifyUri.tryParse(json['uri'])
-  ..type = $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'])
+  ..type =
+      $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'], unknownValue: JsonKey.nullForUndefinedEnumValue)
   ..externalUrls =
       json['external_urls'] == null ? null : ExternalUrls.fromJson(json['external_urls'] as Map<String, dynamic>)
   ..name = json['name'] as String?
@@ -145,6 +151,7 @@ Artist _$ArtistFromJson(Map<String, dynamic> json) => Artist()
 Map<String, dynamic> _$ArtistToJson(Artist instance) => <String, dynamic>{
       'href': instance.href,
       'id': instance.id,
+      'uri': instance.uri?.toJson(),
       'type': _$SpotifyContentTypeEnumMap[instance.type],
       'external_urls': instance.externalUrls?.toJson(),
       'name': instance.name,
@@ -156,7 +163,8 @@ ArtistSimple _$ArtistSimpleFromJson(Map<String, dynamic> json) => ArtistSimple()
   ..href = json['href'] as String?
   ..id = json['id'] as String?
   ..uri = SpotifyUri.tryParse(json['uri'])
-  ..type = $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'])
+  ..type =
+      $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'], unknownValue: JsonKey.nullForUndefinedEnumValue)
   ..externalUrls =
       json['external_urls'] == null ? null : ExternalUrls.fromJson(json['external_urls'] as Map<String, dynamic>)
   ..name = json['name'] as String?;
@@ -164,6 +172,7 @@ ArtistSimple _$ArtistSimpleFromJson(Map<String, dynamic> json) => ArtistSimple()
 Map<String, dynamic> _$ArtistSimpleToJson(ArtistSimple instance) => <String, dynamic>{
       'href': instance.href,
       'id': instance.id,
+      'uri': instance.uri?.toJson(),
       'type': _$SpotifyContentTypeEnumMap[instance.type],
       'external_urls': instance.externalUrls?.toJson(),
       'name': instance.name,
@@ -173,7 +182,8 @@ Audiobook _$AudiobookFromJson(Map<String, dynamic> json) => Audiobook()
   ..href = json['href'] as String?
   ..id = json['id'] as String?
   ..uri = SpotifyUri.tryParse(json['uri'])
-  ..type = $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'])
+  ..type =
+      $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'], unknownValue: JsonKey.nullForUndefinedEnumValue)
   ..externalUrls =
       json['external_urls'] == null ? null : ExternalUrls.fromJson(json['external_urls'] as Map<String, dynamic>)
   ..authors = (json['authors'] as List<dynamic>?)?.map((e) => Author.fromJson(e as Map<String, dynamic>)).toList()
@@ -194,6 +204,7 @@ Audiobook _$AudiobookFromJson(Map<String, dynamic> json) => Audiobook()
 Map<String, dynamic> _$AudiobookToJson(Audiobook instance) => <String, dynamic>{
       'href': instance.href,
       'id': instance.id,
+      'uri': instance.uri?.toJson(),
       'type': _$SpotifyContentTypeEnumMap[instance.type],
       'external_urls': instance.externalUrls?.toJson(),
       'authors': instance.authors?.map((e) => e.toJson()).toList(),
@@ -215,7 +226,8 @@ AudiobookSimple _$AudiobookSimpleFromJson(Map<String, dynamic> json) => Audioboo
   ..href = json['href'] as String?
   ..id = json['id'] as String?
   ..uri = SpotifyUri.tryParse(json['uri'])
-  ..type = $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'])
+  ..type =
+      $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'], unknownValue: JsonKey.nullForUndefinedEnumValue)
   ..externalUrls =
       json['external_urls'] == null ? null : ExternalUrls.fromJson(json['external_urls'] as Map<String, dynamic>)
   ..authors = (json['authors'] as List<dynamic>?)?.map((e) => Author.fromJson(e as Map<String, dynamic>)).toList()
@@ -235,6 +247,7 @@ AudiobookSimple _$AudiobookSimpleFromJson(Map<String, dynamic> json) => Audioboo
 Map<String, dynamic> _$AudiobookSimpleToJson(AudiobookSimple instance) => <String, dynamic>{
       'href': instance.href,
       'id': instance.id,
+      'uri': instance.uri?.toJson(),
       'type': _$SpotifyContentTypeEnumMap[instance.type],
       'external_urls': instance.externalUrls?.toJson(),
       'authors': instance.authors?.map((e) => e.toJson()).toList(),
@@ -267,7 +280,8 @@ Chapter _$ChapterFromJson(Map<String, dynamic> json) => Chapter()
   ..href = json['href'] as String?
   ..id = json['id'] as String?
   ..uri = SpotifyUri.tryParse(json['uri'])
-  ..type = $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'])
+  ..type =
+      $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'], unknownValue: JsonKey.nullForUndefinedEnumValue)
   ..externalUrls =
       json['external_urls'] == null ? null : ExternalUrls.fromJson(json['external_urls'] as Map<String, dynamic>)
   ..name = json['name'] as String?
@@ -290,6 +304,7 @@ Chapter _$ChapterFromJson(Map<String, dynamic> json) => Chapter()
 Map<String, dynamic> _$ChapterToJson(Chapter instance) => <String, dynamic>{
       'href': instance.href,
       'id': instance.id,
+      'uri': instance.uri?.toJson(),
       'type': _$SpotifyContentTypeEnumMap[instance.type],
       'external_urls': instance.externalUrls?.toJson(),
       'name': instance.name,
@@ -312,7 +327,8 @@ ChapterSimple _$ChapterSimpleFromJson(Map<String, dynamic> json) => ChapterSimpl
   ..href = json['href'] as String?
   ..id = json['id'] as String?
   ..uri = SpotifyUri.tryParse(json['uri'])
-  ..type = $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'])
+  ..type =
+      $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'], unknownValue: JsonKey.nullForUndefinedEnumValue)
   ..externalUrls =
       json['external_urls'] == null ? null : ExternalUrls.fromJson(json['external_urls'] as Map<String, dynamic>)
   ..name = json['name'] as String?
@@ -334,6 +350,7 @@ ChapterSimple _$ChapterSimpleFromJson(Map<String, dynamic> json) => ChapterSimpl
 Map<String, dynamic> _$ChapterSimpleToJson(ChapterSimple instance) => <String, dynamic>{
       'href': instance.href,
       'id': instance.id,
+      'uri': instance.uri?.toJson(),
       'type': _$SpotifyContentTypeEnumMap[instance.type],
       'external_urls': instance.externalUrls?.toJson(),
       'name': instance.name,
@@ -573,7 +590,8 @@ PlaylistSimple _$PlaylistSimpleFromJson(Map<String, dynamic> json) => PlaylistSi
   ..href = json['href'] as String?
   ..id = json['id'] as String?
   ..uri = SpotifyUri.tryParse(json['uri'])
-  ..type = $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'])
+  ..type =
+      $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'], unknownValue: JsonKey.nullForUndefinedEnumValue)
   ..externalUrls =
       json['external_urls'] == null ? null : ExternalUrls.fromJson(json['external_urls'] as Map<String, dynamic>)
   ..collaborative = json['collaborative'] as bool?
@@ -589,6 +607,7 @@ PlaylistSimple _$PlaylistSimpleFromJson(Map<String, dynamic> json) => PlaylistSi
 Map<String, dynamic> _$PlaylistSimpleToJson(PlaylistSimple instance) => <String, dynamic>{
       'href': instance.href,
       'id': instance.id,
+      'uri': instance.uri?.toJson(),
       'type': _$SpotifyContentTypeEnumMap[instance.type],
       'external_urls': instance.externalUrls?.toJson(),
       'collaborative': instance.collaborative,
@@ -606,7 +625,8 @@ Playlist _$PlaylistFromJson(Map<String, dynamic> json) => Playlist()
   ..href = json['href'] as String?
   ..id = json['id'] as String?
   ..uri = SpotifyUri.tryParse(json['uri'])
-  ..type = $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'])
+  ..type =
+      $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'], unknownValue: JsonKey.nullForUndefinedEnumValue)
   ..externalUrls =
       json['external_urls'] == null ? null : ExternalUrls.fromJson(json['external_urls'] as Map<String, dynamic>)
   ..collaborative = json['collaborative'] as bool?
@@ -622,6 +642,7 @@ Playlist _$PlaylistFromJson(Map<String, dynamic> json) => Playlist()
 Map<String, dynamic> _$PlaylistToJson(Playlist instance) => <String, dynamic>{
       'href': instance.href,
       'id': instance.id,
+      'uri': instance.uri?.toJson(),
       'type': _$SpotifyContentTypeEnumMap[instance.type],
       'external_urls': instance.externalUrls?.toJson(),
       'collaborative': instance.collaborative,
@@ -651,7 +672,8 @@ Show _$ShowFromJson(Map<String, dynamic> json) => Show()
   ..href = json['href'] as String?
   ..id = json['id'] as String?
   ..uri = SpotifyUri.tryParse(json['uri'])
-  ..type = $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'])
+  ..type =
+      $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'], unknownValue: JsonKey.nullForUndefinedEnumValue)
   ..externalUrls =
       json['external_urls'] == null ? null : ExternalUrls.fromJson(json['external_urls'] as Map<String, dynamic>)
   ..copyrights =
@@ -669,6 +691,7 @@ Show _$ShowFromJson(Map<String, dynamic> json) => Show()
 Map<String, dynamic> _$ShowToJson(Show instance) => <String, dynamic>{
       'href': instance.href,
       'id': instance.id,
+      'uri': instance.uri?.toJson(),
       'type': _$SpotifyContentTypeEnumMap[instance.type],
       'external_urls': instance.externalUrls?.toJson(),
       'copyrights': instance.copyrights?.map((e) => e.toJson()).toList(),
@@ -687,7 +710,8 @@ EpisodeSimple _$EpisodeSimpleFromJson(Map<String, dynamic> json) => EpisodeSimpl
   ..href = json['href'] as String?
   ..id = json['id'] as String?
   ..uri = SpotifyUri.tryParse(json['uri'])
-  ..type = $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'])
+  ..type =
+      $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'], unknownValue: JsonKey.nullForUndefinedEnumValue)
   ..externalUrls =
       json['external_urls'] == null ? null : ExternalUrls.fromJson(json['external_urls'] as Map<String, dynamic>)
   ..name = json['name'] as String?
@@ -709,6 +733,7 @@ EpisodeSimple _$EpisodeSimpleFromJson(Map<String, dynamic> json) => EpisodeSimpl
 Map<String, dynamic> _$EpisodeSimpleToJson(EpisodeSimple instance) => <String, dynamic>{
       'href': instance.href,
       'id': instance.id,
+      'uri': instance.uri?.toJson(),
       'type': _$SpotifyContentTypeEnumMap[instance.type],
       'external_urls': instance.externalUrls?.toJson(),
       'name': instance.name,
@@ -730,7 +755,8 @@ Episode _$EpisodeFromJson(Map<String, dynamic> json) => Episode()
   ..href = json['href'] as String?
   ..id = json['id'] as String?
   ..uri = SpotifyUri.tryParse(json['uri'])
-  ..type = $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'])
+  ..type =
+      $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'], unknownValue: JsonKey.nullForUndefinedEnumValue)
   ..externalUrls =
       json['external_urls'] == null ? null : ExternalUrls.fromJson(json['external_urls'] as Map<String, dynamic>)
   ..name = json['name'] as String?
@@ -753,6 +779,7 @@ Episode _$EpisodeFromJson(Map<String, dynamic> json) => Episode()
 Map<String, dynamic> _$EpisodeToJson(Episode instance) => <String, dynamic>{
       'href': instance.href,
       'id': instance.id,
+      'uri': instance.uri?.toJson(),
       'type': _$SpotifyContentTypeEnumMap[instance.type],
       'external_urls': instance.externalUrls?.toJson(),
       'name': instance.name,
@@ -775,7 +802,8 @@ Track _$TrackFromJson(Map<String, dynamic> json) => Track()
   ..href = json['href'] as String?
   ..id = json['id'] as String?
   ..uri = SpotifyUri.tryParse(json['uri'])
-  ..type = $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'])
+  ..type =
+      $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'], unknownValue: JsonKey.nullForUndefinedEnumValue)
   ..externalUrls =
       json['external_urls'] == null ? null : ExternalUrls.fromJson(json['external_urls'] as Map<String, dynamic>)
   ..name = json['name'] as String?
@@ -795,6 +823,7 @@ Track _$TrackFromJson(Map<String, dynamic> json) => Track()
 Map<String, dynamic> _$TrackToJson(Track instance) => <String, dynamic>{
       'href': instance.href,
       'id': instance.id,
+      'uri': instance.uri?.toJson(),
       'type': _$SpotifyContentTypeEnumMap[instance.type],
       'external_urls': instance.externalUrls?.toJson(),
       'name': instance.name,
@@ -814,7 +843,8 @@ TrackSimple _$TrackSimpleFromJson(Map<String, dynamic> json) => TrackSimple()
   ..href = json['href'] as String?
   ..id = json['id'] as String?
   ..uri = SpotifyUri.tryParse(json['uri'])
-  ..type = $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'])
+  ..type =
+      $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'], unknownValue: JsonKey.nullForUndefinedEnumValue)
   ..externalUrls =
       json['external_urls'] == null ? null : ExternalUrls.fromJson(json['external_urls'] as Map<String, dynamic>)
   ..name = json['name'] as String?
@@ -831,6 +861,7 @@ TrackSimple _$TrackSimpleFromJson(Map<String, dynamic> json) => TrackSimple()
 Map<String, dynamic> _$TrackSimpleToJson(TrackSimple instance) => <String, dynamic>{
       'href': instance.href,
       'id': instance.id,
+      'uri': instance.uri?.toJson(),
       'type': _$SpotifyContentTypeEnumMap[instance.type],
       'external_urls': instance.externalUrls?.toJson(),
       'name': instance.name,
@@ -866,7 +897,8 @@ User _$UserFromJson(Map<String, dynamic> json) => User()
   ..href = json['href'] as String?
   ..id = json['id'] as String?
   ..uri = SpotifyUri.tryParse(json['uri'])
-  ..type = $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'])
+  ..type =
+      $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'], unknownValue: JsonKey.nullForUndefinedEnumValue)
   ..externalUrls =
       json['external_urls'] == null ? null : ExternalUrls.fromJson(json['external_urls'] as Map<String, dynamic>)
   ..displayName = json['display_name'] as String?
@@ -877,6 +909,7 @@ User _$UserFromJson(Map<String, dynamic> json) => User()
 Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
       'href': instance.href,
       'id': instance.id,
+      'uri': instance.uri?.toJson(),
       'type': _$SpotifyContentTypeEnumMap[instance.type],
       'external_urls': instance.externalUrls?.toJson(),
       'display_name': instance.displayName,
@@ -889,7 +922,8 @@ UserPublic _$UserPublicFromJson(Map<String, dynamic> json) => UserPublic()
   ..href = json['href'] as String?
   ..id = json['id'] as String?
   ..uri = SpotifyUri.tryParse(json['uri'])
-  ..type = $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'])
+  ..type =
+      $enumDecodeNullable(_$SpotifyContentTypeEnumMap, json['type'], unknownValue: JsonKey.nullForUndefinedEnumValue)
   ..externalUrls =
       json['external_urls'] == null ? null : ExternalUrls.fromJson(json['external_urls'] as Map<String, dynamic>)
   ..displayName = json['display_name'] as String?
@@ -898,6 +932,7 @@ UserPublic _$UserPublicFromJson(Map<String, dynamic> json) => UserPublic()
 Map<String, dynamic> _$UserPublicToJson(UserPublic instance) => <String, dynamic>{
       'href': instance.href,
       'id': instance.id,
+      'uri': instance.uri?.toJson(),
       'type': _$SpotifyContentTypeEnumMap[instance.type],
       'external_urls': instance.externalUrls?.toJson(),
       'display_name': instance.displayName,

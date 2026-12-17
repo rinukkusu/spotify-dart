@@ -26,7 +26,7 @@ class Artist extends ArtistSimple {
 
 /// Json representation of a simplified artist
 @JsonSerializable()
-class ArtistSimple extends SpotifyContent {
+class ArtistSimple extends SpotifyResource {
   ArtistSimple();
 
   factory ArtistSimple.fromJson(Map<String, dynamic> json) => _$ArtistSimpleFromJson(json);

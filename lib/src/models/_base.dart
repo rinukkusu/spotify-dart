@@ -12,29 +12,29 @@ PlayableContent? _playableContentFromJson(Map<String, dynamic>? json) {
   };
 }
 
-/// Base class for a Spotify resource with an ID and a Web API link.
+/// Base class for any resource to be displayed on spotify ([Artist], [Album], [Audiobook], [Show], ...)
 abstract class SpotifyResource {
+  Map<String, dynamic> toJson();
+
   /// A link to the Web API endpoint providing full details of the resource.
   String? href;
 
   /// The Spotify ID of this resource.
   String? id;
-}
-
-/// Base class for any content to be displayed on spotify ([Artist], [Album], [Audiobook], [Show], ...)
-abstract class SpotifyContent extends SpotifyResource {
-  Map<String, dynamic> toJson();
 
   /// The typed Spotify URI for this content.
-  @JsonKey(fromJson: SpotifyUri.tryParse, includeToJson: false)
+  @JsonKey(fromJson: SpotifyUri.tryParse)
   SpotifyUri? uri;
 
-  /// The [SpotifyContentType] of this content. Can be either
+  /// The [SpotifyContentType] of this resource. Can be either
   /// * [SpotifyContentType.album]
   /// * [SpotifyContentType.track]
   /// * [SpotifyContentType.playlist]
-  /// * [SpotifyContentType.episode] or
+  /// * [SpotifyContentType.episode]
   /// * [SpotifyContentType.show]
+  /// * [SpotifyContentType.chapter]
+  /// * [SpotifyContentType.user]
+  @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
   SpotifyContentType? type;
 
   /// Known external URLs for this content.
@@ -43,7 +43,7 @@ abstract class SpotifyContent extends SpotifyResource {
 }
 
 /// Common base for audio content such as [Track]s, [EpisodeSimple]s, and [Chapter]s.
-abstract class PlayableContent extends SpotifyContent implements Explicitable, Restrictable {
+abstract class PlayableContent extends SpotifyResource implements Explicitable, Restrictable {
   /// The name of the content.
   String? name;
 
@@ -128,6 +128,7 @@ enum SpotifyContentType {
   album,
   track,
   playlist,
+  chapter,
   episode,
   show,
   audiobook,

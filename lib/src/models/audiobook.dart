@@ -20,7 +20,7 @@ class Audiobook extends AudiobookSimple {
 
 /// Json representation of a simplified audiobook object
 @JsonSerializable()
-class AudiobookSimple extends SpotifyContent implements Explicitable {
+class AudiobookSimple extends SpotifyResource implements Explicitable {
   AudiobookSimple();
 
   factory AudiobookSimple.fromJson(Map<String, dynamic> json) => _$AudiobookSimpleFromJson(json);

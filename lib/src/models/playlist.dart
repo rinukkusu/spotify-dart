@@ -3,7 +3,7 @@
 
 part of '_models.dart';
 
-abstract class SpotifyPlaylist extends SpotifyContent {
+abstract class SpotifyPlaylist extends SpotifyResource {
   /// true if the owner allows other users to modify the playlist.
   bool? collaborative;
 

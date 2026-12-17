@@ -29,7 +29,7 @@ class Album extends AlbumSimple {
 }
 
 @JsonSerializable()
-class AlbumSimple extends SpotifyContent implements Restrictable {
+class AlbumSimple extends SpotifyResource implements Restrictable {
   AlbumSimple();
 
   factory AlbumSimple.fromJson(Map<String, dynamic> json) => _$AlbumSimpleFromJson(json);

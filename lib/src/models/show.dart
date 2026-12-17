@@ -5,7 +5,7 @@ part of '_models.dart';
 
 /// Json representation of a show
 @JsonSerializable()
-class Show extends SpotifyContent implements Explicitable {
+class Show extends SpotifyResource implements Explicitable {
   Show();
 
   /// The copyright statements of the show.

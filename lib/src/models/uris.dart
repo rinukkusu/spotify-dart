@@ -56,6 +56,8 @@ abstract class SpotifyUri {
     };
   }
 
+  Map<String, dynamic> toJson() => {'uri': toString()};
+
   @override
   String toString() => 'spotify:${_type.name}:$id';
 
