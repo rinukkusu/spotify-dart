@@ -21,7 +21,7 @@ class Playlists extends EndpointPaging {
     final query = _buildQuery({'additional_types': 'track,episode'});
     return _getPages(
       '$_path/$playlistId/items?$query',
-      (json) => PlaylistTrack.fromJson(json),
+      (json) => PlaylistItem.fromJson(json),
       null,
       null,
       (json) => json['item'] != null,
