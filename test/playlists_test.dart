@@ -14,6 +14,79 @@ Future main() async {
   });
 
   group('Playlists', () {
+    test('get', () async {
+      final playlist = await spotify.playlists.get('1XIAxOGAEK2h4ravpNTmYF');
+      expect(playlist.id, '1XIAxOGAEK2h4ravpNTmYF');
+      expect(playlist.name, 'Playlist 1');
+      expect(playlist.snapshotId, 'snapshot-1');
+    });
+
+    test('updatePlaylist', () async {
+      final calls = <String>[];
+      spotify.interceptor = (method, url, headers, [body]) => calls.add('$method $url $body');
+      await spotify.playlists.updatePlaylist('1XIAxOGAEK2h4ravpNTmYF', 'newName', public: false);
+      expect(
+        calls,
+        ['PUT https://api.spotify.com/v1/playlists/1XIAxOGAEK2h4ravpNTmYF {"name":"newName","public":false}'],
+      );
+    });
+
+    test('updatePlaylistImage', () async {
+      final calls = <String>[];
+      spotify.interceptor = (method, url, headers, [body]) => calls.add('$method $url $body');
+      await spotify.playlists.updatePlaylistImage('1XIAxOGAEK2h4ravpNTmYF', 'base64Image');
+      expect(calls, ['PUT https://api.spotify.com/v1/playlists/1XIAxOGAEK2h4ravpNTmYF/images base64Image']);
+    });
+
+    test('addTrack returns snapshot ID', () async {
+      await expectLater(
+        spotify.playlists.addTrack('spotify:track:track-1', '1XIAxOGAEK2h4ravpNTmYF'),
+        completion('updated-snapshot-id'),
+      );
+    });
+
+    test('addTracks returns snapshot ID', () async {
+      await expectLater(
+        spotify.playlists.addTracks(['spotify:track:track-1'], '1XIAxOGAEK2h4ravpNTmYF'),
+        completion('updated-snapshot-id'),
+      );
+    });
+
+    test('removeTrack returns snapshot ID', () async {
+      await expectLater(
+        spotify.playlists.removeTrack('spotify:track:track-1', '1XIAxOGAEK2h4ravpNTmYF'),
+        completion('updated-snapshot-id'),
+      );
+    });
+
+    test('removeTracks returns snapshot ID', () async {
+      await expectLater(
+        spotify.playlists.removeTracks(['spotify:track:track-1'], '1XIAxOGAEK2h4ravpNTmYF'),
+        completion('updated-snapshot-id'),
+      );
+    });
+
+    test('replace returns snapshot ID', () async {
+      await expectLater(
+        spotify.playlists.replace('1XIAxOGAEK2h4ravpNTmYF', ['spotify:track:track-1']),
+        completion('updated-snapshot-id'),
+      );
+    });
+
+    test('clear returns snapshot ID', () async {
+      await expectLater(
+        spotify.playlists.clear('1XIAxOGAEK2h4ravpNTmYF'),
+        completion('updated-snapshot-id'),
+      );
+    });
+
+    test('reorder returns snapshot ID', () async {
+      await expectLater(
+        spotify.playlists.reorder('1XIAxOGAEK2h4ravpNTmYF', rangeStart: 0, insertBefore: 2),
+        completion('updated-snapshot-id'),
+      );
+    });
+
     test('Get Playlist images', () async {
       final images = await spotify.playlists.images('1XIAxOGAEK2h4ravpNTmYF');
       expect(images.length, 1);

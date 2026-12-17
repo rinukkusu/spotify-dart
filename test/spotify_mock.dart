@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 import 'package:spotify/spotify.dart';
 import 'package:http/http.dart' as http;
@@ -36,9 +37,25 @@ class MockClient implements oauth2.Client {
     Map<String, String>? headers, [
     String? body,
   ]) {
+    _recordCall(method, url);
     if (interceptFunction != null) {
       interceptFunction!(method, url, headers, body);
     }
+  }
+
+  /// Records every request in the directory `SPOTIFY_API_CALLS` points to, if set.
+  /// `tool/api_report.dart` uses it to see which endpoints the library calls.
+  /// Every isolate gets its own file, since test suites run concurrently.
+  static final File? _callsFile = _createCallsFile();
+
+  static File? _createCallsFile() {
+    final directory = Platform.environment['SPOTIFY_API_CALLS'];
+    if (directory == null) return null;
+    return File('$directory/${pid}_${Isolate.current.hashCode}_${DateTime.now().microsecondsSinceEpoch}.txt');
+  }
+
+  void _recordCall(String method, String url) {
+    _callsFile?.writeAsStringSync('$method $url\n', mode: FileMode.append, flush: true);
   }
 
   @override
@@ -67,6 +84,11 @@ class MockClient implements oauth2.Client {
     if (method == 'POST' && partialPath == 'v1/me/playlists') {
       partialPath = 'v1/me/playlists-create';
     }
+    if (['PUT', 'POST', 'DELETE'].contains(method) &&
+        partialPath.startsWith('v1/playlists/') &&
+        partialPath.endsWith('/items')) {
+      partialPath = '$partialPath-update';
+    }
     final file = File('test/data/$partialPath.json');
     return file.readAsStringSync();
   }
@@ -88,7 +110,7 @@ class MockClient implements oauth2.Client {
     if (err != null) {
       return createErrorResponse(err);
     }
-    return createSuccessResponse(_readPath(url));
+    return createSuccessResponse(_readPath(url, method: 'DELETE'));
   }
 
   @override
@@ -140,7 +162,7 @@ class MockClient implements oauth2.Client {
     Encoding? encoding,
   }) async {
     _intercept('PUT', url.toString(), headers, body.toString());
-    return createSuccessResponse(_readPath(url));
+    return createSuccessResponse(_readPath(url, method: 'PUT'));
   }
 
   @override
@@ -161,6 +183,14 @@ class MockClient implements oauth2.Client {
       return http.StreamedResponse(
         Stream.error(err),
         err.statusCode!,
+      );
+    }
+    if (request.method == 'DELETE' &&
+        request.url.path.startsWith('/v1/playlists/') &&
+        request.url.path.endsWith('/items')) {
+      return http.StreamedResponse(
+        Stream.value(utf8.encode(_readPath(request.url, method: 'DELETE'))),
+        HttpStatus.ok,
       );
     }
     return http.StreamedResponse(const Stream.empty(), HttpStatus.ok);
